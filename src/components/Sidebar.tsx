@@ -24,6 +24,7 @@ export function Sidebar() {
   const location = useLocation();
   const { isMonitoring, toggleMonitoring, stats, exportLogs, clearLogs } = useSecurityContext();
   const { theme, toggleTheme } = useTheme();
+  const { logout, username } = useAuth();
   const { generatePDF } = AttackGuidePDF();
 
   return (
