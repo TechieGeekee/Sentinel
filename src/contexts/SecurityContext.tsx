@@ -56,36 +56,29 @@ function calculateThreatLevel(stats: Partial<SecurityStats>): 'SAFE' | 'LOW' | '
 export function SecurityProvider({ children }: { children: React.ReactNode }) {
   const [attackLogs, setAttackLogs] = useState<AttackLog[]>([]);
   const [isMonitoring, setIsMonitoring] = useState(false);
-  const channelRef = React.useRef<BroadcastChannel | null>(null);
 
-  // Cross-tab sync via BroadcastChannel
+  // Cross-tab sync via localStorage storage event
   useEffect(() => {
-    try {
-      const channel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
-      channelRef.current = channel;
-
-      channel.onmessage = (event) => {
-        if (event.data?.type === 'NEW_ATTACK' && event.data.log) {
-          const log = {
-            ...event.data.log,
-            timestamp: new Date(event.data.log.timestamp),
-          } as AttackLog;
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const log = JSON.parse(e.newValue) as AttackLog & { timestamp: string };
+          const parsed: AttackLog = {
+            ...log,
+            timestamp: new Date(log.timestamp),
+          };
           setAttackLogs(prev => {
-            // Deduplicate by ID
-            if (prev.some(l => l.id === log.id)) return prev;
-            return [log, ...prev];
+            if (prev.some(l => l.id === parsed.id)) return prev;
+            return [parsed, ...prev];
           });
+        } catch {
+          // ignore
         }
-      };
+      }
+    };
 
-      return () => {
-        channel.close();
-        channelRef.current = null;
-      };
-    } catch {
-      // BroadcastChannel not supported
-      return;
-    }
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
   const stats: SecurityStats = React.useMemo(() => {
