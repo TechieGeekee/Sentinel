@@ -21,6 +21,7 @@ export function Sidebar() {
   const location = useLocation();
   const { isMonitoring, toggleMonitoring, stats, exportLogs, clearLogs } = useSecurityContext();
   const { theme, toggleTheme } = useTheme();
+  const { generatePDF } = AttackGuidePDF();
 
   return (
     <aside className="w-[260px] bg-card border-r border-border flex flex-col h-screen sticky top-0">
