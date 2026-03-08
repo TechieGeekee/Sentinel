@@ -139,6 +139,18 @@ export function Sidebar() {
             {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
           </button>
         </div>
+        {/* User + Logout */}
+        <div className="flex items-center justify-between pt-2 border-t border-border/50">
+          <span className="text-[10px] font-mono text-muted-foreground">
+            Logged in as <span className="text-primary font-semibold">{username || 'admin'}</span>
+          </span>
+          <button
+            onClick={logout}
+            className="flex items-center gap-1 px-2 py-1 text-[10px] font-mono rounded-md text-destructive hover:bg-destructive/10 transition-colors"
+          >
+            <LogOut className="w-3 h-3" /> Logout
+          </button>
+        </div>
       </div>
     </aside>
   );
