@@ -49,7 +49,7 @@ export function AttackLogTable({ limit }: { limit?: number }) {
             <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider">Source IP</th>
             <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider">Target</th>
             <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider">Confidence</th>
-            <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider">Status</th>
+            
           </tr>
         </thead>
         <tbody>
