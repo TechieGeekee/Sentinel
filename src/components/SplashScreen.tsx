@@ -7,138 +7,92 @@ interface SplashScreenProps {
 
 export function SplashScreen({ onComplete }: SplashScreenProps) {
   const [phase, setPhase] = useState(0);
-  // 0=logo fade in, 1=text reveal, 2=progress bar, 3=fade out
 
   useEffect(() => {
     const timers = [
-      setTimeout(() => setPhase(1), 600),
-      setTimeout(() => setPhase(2), 1200),
-      setTimeout(() => setPhase(3), 2800),
-      setTimeout(onComplete, 3400),
+      setTimeout(() => setPhase(1), 300),
+      setTimeout(() => setPhase(2), 800),
+      setTimeout(() => setPhase(3), 2200),
+      setTimeout(onComplete, 2800),
     ];
     return () => timers.forEach(clearTimeout);
   }, [onComplete]);
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] bg-[hsl(225,25%,5%)] flex flex-col items-center justify-center transition-opacity duration-500 ${
-        phase >= 3 ? 'opacity-0' : 'opacity-100'
+      className={`fixed inset-0 z-[9999] bg-background flex flex-col items-center justify-center transition-opacity duration-500 ${
+        phase >= 3 ? 'opacity-0 scale-105' : 'opacity-100 scale-100'
       }`}
+      style={{ transition: 'opacity 0.5s, transform 0.5s' }}
     >
-      {/* Animated grid background */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage:
-              'linear-gradient(hsl(200 100% 50% / 0.03) 1px, transparent 1px), linear-gradient(90deg, hsl(200 100% 50% / 0.03) 1px, transparent 1px)',
-            backgroundSize: '50px 50px',
-          }}
-        />
-        {/* Scanning line */}
-        <div
-          className="absolute left-0 right-0 h-[2px]"
-          style={{
-            background: 'linear-gradient(90deg, transparent, hsl(200 100% 50% / 0.4), transparent)',
-            animation: 'splashScan 2s linear infinite',
-          }}
-        />
-      </div>
-
-      {/* Radial glow */}
+      {/* Soft ambient blobs */}
       <div
-        className="absolute w-[500px] h-[500px] rounded-full"
+        className="absolute w-[600px] h-[600px] rounded-full opacity-30 blur-[120px]"
         style={{
-          background: 'radial-gradient(circle, hsl(200 100% 50% / 0.08) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, hsl(var(--primary) / 0.4), transparent 70%)',
+          animation: 'blobFloat 4s ease-in-out infinite alternate',
+        }}
+      />
+      <div
+        className="absolute w-[400px] h-[400px] rounded-full opacity-20 blur-[100px] translate-x-32 -translate-y-20"
+        style={{
+          background: 'radial-gradient(circle, hsl(var(--cyber-cyan) / 0.3), transparent 70%)',
+          animation: 'blobFloat 3s ease-in-out 0.5s infinite alternate-reverse',
         }}
       />
 
       {/* Logo */}
       <div
         className={`relative transition-all duration-700 ease-out ${
-          phase >= 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
+          phase >= 1 ? 'opacity-100 scale-100' : 'opacity-0 scale-90'
         }`}
       >
-        <div className="relative">
-          {/* Glow ring */}
-          <div
-            className={`absolute -inset-4 rounded-2xl transition-all duration-1000 ${
-              phase >= 1 ? 'opacity-100' : 'opacity-0'
-            }`}
-            style={{
-              background: 'linear-gradient(135deg, hsl(200 100% 50% / 0.2), transparent, hsl(200 100% 50% / 0.2))',
-              filter: 'blur(12px)',
-            }}
-          />
-          <img
-            src={sentinelLogo}
-            alt="Sentinel"
-            className="w-20 h-20 rounded-2xl relative z-10"
-            style={{
-              filter: phase >= 1 ? 'drop-shadow(0 0 20px hsl(200 100% 50% / 0.5))' : 'none',
-              transition: 'filter 0.5s',
-            }}
-          />
-        </div>
+        <img
+          src={sentinelLogo}
+          alt="Sentinel"
+          className="w-20 h-20 rounded-2xl shadow-lg"
+          style={{
+            boxShadow: phase >= 1 ? '0 0 40px hsl(var(--primary) / 0.3)' : 'none',
+            transition: 'box-shadow 0.8s',
+          }}
+        />
       </div>
 
       {/* Title */}
-      <div
-        className={`mt-6 text-center transition-all duration-700 ${
-          phase >= 1 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+      <h1
+        className={`mt-6 text-3xl font-bold tracking-[0.2em] text-primary transition-all duration-700 ${
+          phase >= 1 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
         }`}
       >
-        <h1
-          className="text-3xl font-bold tracking-[0.3em] font-display"
-          style={{
-            background: 'linear-gradient(135deg, hsl(200 100% 60%), hsl(210 100% 70%))',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-          }}
-        >
-          SENTINEL
-        </h1>
-        <p className="text-xs font-mono text-[hsl(200,50%,50%)] tracking-[0.25em] mt-1 uppercase">
-          Security Framework v2.0
-        </p>
-      </div>
+        SENTINEL
+      </h1>
 
-      {/* Progress bar */}
+      {/* Minimal loading dots */}
       <div
-        className={`mt-8 w-48 transition-all duration-500 ${
+        className={`mt-8 flex gap-2 transition-opacity duration-500 ${
           phase >= 2 ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <div className="h-[2px] bg-[hsl(200,100%,50%,0.1)] rounded-full overflow-hidden">
+        {[0, 1, 2].map((i) => (
           <div
-            className="h-full rounded-full"
+            key={i}
+            className="w-2 h-2 rounded-full bg-primary"
             style={{
-              background: 'linear-gradient(90deg, hsl(200 100% 50%), hsl(200 100% 70%))',
-              width: phase >= 2 ? '100%' : '0%',
-              transition: 'width 1.5s ease-in-out',
+              animation: 'dotPulse 1s ease-in-out infinite',
+              animationDelay: `${i * 0.2}s`,
             }}
           />
-        </div>
-        <p className="text-[9px] font-mono text-[hsl(200,30%,40%)] text-center mt-2 tracking-wider">
-          {phase >= 2 ? 'INITIALIZING SYSTEMS...' : ''}
-        </p>
-      </div>
-
-      {/* Terminal-style boot text */}
-      <div
-        className={`mt-6 text-[8px] font-mono text-[hsl(200,30%,35%)] space-y-0.5 transition-all duration-500 ${
-          phase >= 2 ? 'opacity-100' : 'opacity-0'
-        }`}
-      >
-        <p>{'>'} Loading attack detection engine...</p>
-        <p className={phase >= 2 ? 'animate-pulse' : ''}>{'>'} Initializing threat monitoring...</p>
-        <p className={phase >= 2 ? 'animate-pulse delay-300' : ''}>{'>'} Connecting AI gateway...</p>
+        ))}
       </div>
 
       <style>{`
-        @keyframes splashScan {
-          0% { top: 0; }
-          100% { top: 100%; }
+        @keyframes blobFloat {
+          0% { transform: translate(0, 0) scale(1); }
+          100% { transform: translate(20px, -20px) scale(1.1); }
+        }
+        @keyframes dotPulse {
+          0%, 100% { opacity: 0.3; transform: scale(0.8); }
+          50% { opacity: 1; transform: scale(1.2); }
         }
       `}</style>
     </div>
