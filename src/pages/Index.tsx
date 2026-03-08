@@ -6,70 +6,62 @@ import { LiveFeed } from '@/components/LiveFeed';
 import { TopAttackers } from '@/components/TopAttackers';
 import { Link } from 'react-router-dom';
 import { useSecurityContext } from '@/contexts/SecurityContext';
-import { Power, ShieldCheck, ShieldOff, Trash2 } from 'lucide-react';
+import { ShieldCheck, ShieldOff, Zap, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const Index = () => {
-  const { isMonitoring, toggleMonitoring, clearLogs, stats } = useSecurityContext();
+  const { isMonitoring, toggleMonitoring, stats } = useSecurityContext();
 
   return (
     <div className="flex min-h-screen bg-background">
       <Sidebar />
-      <main className="flex-1 p-6 space-y-6 overflow-auto">
+      <main className="flex-1 p-6 lg:p-8 space-y-6 overflow-auto">
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Security Dashboard</h1>
-            <p className="text-xs font-mono text-muted-foreground mt-1">Real-time threat monitoring & analysis</p>
+            <h1 className="text-2xl font-bold font-display text-foreground tracking-tight">
+              Security Dashboard
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              Real-time threat monitoring & analysis
+            </p>
           </div>
-          <div className="flex items-center gap-3">
-            {/* Clear logs */}
-            <button
-              onClick={clearLogs}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono border border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              Clear
-            </button>
-            {/* Monitoring toggle */}
-            <button
-              onClick={toggleMonitoring}
-              className={cn(
-                "flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-bold font-mono transition-all",
-                isMonitoring
-                  ? "bg-cyber-green/15 text-cyber-green border border-cyber-green/40 shadow-[0_0_20px_rgba(34,197,94,0.15)]"
-                  : "bg-cyber-red/10 text-cyber-red border border-cyber-red/30 hover:bg-cyber-red/20"
-              )}
-            >
-              <div className={cn(
-                "w-2.5 h-2.5 rounded-full",
-                isMonitoring ? "bg-cyber-green animate-pulse" : "bg-cyber-red"
-              )} />
-              {isMonitoring ? (
-                <>
-                  <ShieldCheck className="w-4 h-4" />
-                  SENTINEL ACTIVE
-                </>
-              ) : (
-                <>
-                  <ShieldOff className="w-4 h-4" />
-                  SENTINEL OFF
-                </>
-              )}
-            </button>
-          </div>
+          <button
+            onClick={toggleMonitoring}
+            className={cn(
+              "flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all",
+              isMonitoring
+                ? "bg-cyber-green/10 text-cyber-green border border-cyber-green/30 hover:bg-cyber-green/15"
+                : "bg-primary text-primary-foreground hover:opacity-90 shadow-lg"
+            )}
+          >
+            <div className={cn(
+              "w-2 h-2 rounded-full",
+              isMonitoring ? "bg-cyber-green animate-pulse" : "bg-primary-foreground"
+            )} />
+            {isMonitoring ? (
+              <><ShieldCheck className="w-4 h-4" /> Active</>
+            ) : (
+              <><Zap className="w-4 h-4" /> Start Monitoring</>
+            )}
+          </button>
         </div>
 
-        {/* Monitoring status banner */}
+        {/* Inactive Banner */}
         {!isMonitoring && (
-          <div className="rounded-xl border border-cyber-red/30 bg-cyber-red/5 p-4 flex items-center gap-3">
-            <ShieldOff className="w-5 h-5 text-cyber-red flex-shrink-0" />
-            <div>
-              <p className="text-sm font-mono font-bold text-cyber-red">Monitoring Disabled</p>
-              <p className="text-xs font-mono text-muted-foreground mt-0.5">
-                Sentinel is not capturing attacks. Turn it on to start monitoring the test website in real-time.
-              </p>
-            </div>
+          <div className="rounded-xl border-2 border-dashed border-primary/30 bg-primary/5 p-6 text-center">
+            <ShieldOff className="w-10 h-10 text-primary/40 mx-auto mb-3" />
+            <h3 className="text-sm font-semibold text-foreground">Sentinel is inactive</h3>
+            <p className="text-xs text-muted-foreground mt-1 max-w-md mx-auto">
+              Start monitoring to detect attacks from the test website in real-time. 
+              Navigate to <Link to="/shop" className="text-primary hover:underline font-medium">TechShop</Link> and perform attacks to see them here.
+            </p>
+            <button
+              onClick={toggleMonitoring}
+              className="mt-4 px-5 py-2 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+            >
+              Enable Monitoring
+            </button>
           </div>
         )}
 
@@ -78,19 +70,24 @@ const Index = () => {
 
         {/* Timeline */}
         <div className="stat-card">
-          <h3 className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-3">Attack Timeline (24h)</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-semibold text-foreground">Attack Timeline</h3>
+            <span className="text-[10px] font-mono text-muted-foreground bg-muted px-2 py-1 rounded-md">Last 24h</span>
+          </div>
           <TimelineChart />
         </div>
 
         {/* Charts + Live Feed */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="stat-card">
-            <h3 className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-3">Attack Distribution</h3>
+            <h3 className="text-sm font-semibold text-foreground mb-4">Attack Distribution</h3>
             <AttackDistributionChart />
-            <AttackLegend />
+            <div className="mt-4 pt-4 border-t border-border">
+              <AttackLegend />
+            </div>
           </div>
           <div className="stat-card">
-            <h3 className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-3">Severity Breakdown</h3>
+            <h3 className="text-sm font-semibold text-foreground mb-4">Severity Breakdown</h3>
             <SeverityChart />
           </div>
           <div className="stat-card">
@@ -103,9 +100,11 @@ const Index = () => {
 
         {/* Recent Attacks Table */}
         <div className="stat-card">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Recent Attacks</h3>
-            <Link to="/attacks" className="text-xs font-mono text-primary hover:underline">View All →</Link>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-semibold text-foreground">Recent Attacks</h3>
+            <Link to="/attacks" className="text-xs font-medium text-primary hover:underline flex items-center gap-1">
+              View All <ArrowRight className="w-3 h-3" />
+            </Link>
           </div>
           <AttackLogTable limit={5} />
         </div>
