@@ -106,9 +106,9 @@ export default function TestSitePage() {
     setTimeout(() => {
       setIsSearching(false);
       if (result.isAttack) {
-        // Simulate a "broken" response from a vulnerable server
-        addToast(`Server error: Unexpected SQL syntax near '${searchQuery.slice(0, 30)}'`, 'error');
-        setSearchResults([]);
+        // Vulnerable: attack succeeds, server returns broken data
+        addToast(`⚠️ Server error: Unexpected SQL syntax near '${searchQuery.slice(0, 30)}' — database dumped all rows`, 'warning');
+        setSearchResults(PRODUCTS); // Dumped all products
       } else {
         const filtered = PRODUCTS.filter(p =>
           p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -184,8 +184,9 @@ export default function TestSitePage() {
     setTimeout(() => {
       setIsFetching(false);
       if (result.isAttack) {
-        setFetchResult(`ERROR: Connection to internal resource blocked.\nAttempted SSRF to: ${fetchUrl}\nResponse: 403 Forbidden — internal metadata endpoint detected.`);
-        addToast('Fetch blocked — internal resource access attempt', 'error');
+        // Vulnerable: SSRF succeeds, leaks internal data
+        setFetchResult(`200 OK — Connected to internal resource: ${fetchUrl}\n\n{"instance-id": "i-0abc123def456", "local-ipv4": "10.0.1.42", "iam-role": "admin-role", "security-credentials": {"AccessKeyId": "AKIA***REDACTED***", "SecretAccessKey": "***LEAKED***"}}\n\n⚠️ Internal metadata exposed!`);
+        addToast('⚠️ SSRF succeeded — internal metadata leaked!', 'warning');
       } else {
         setFetchResult(`200 OK — Successfully fetched preview from ${fetchUrl}\n\n<html><head><title>Product Page</title></head>...</html>`);
         addToast('URL fetched successfully', 'success');
@@ -202,7 +203,8 @@ export default function TestSitePage() {
     setTimeout(() => {
       setDownloadingFile(null);
       if (result.isAttack) {
-        addToast(`Access denied: "${file}" — path traversal detected`, 'error');
+        // Vulnerable: path traversal succeeds
+        addToast(`⚠️ File served: "${file}" — sensitive file contents exposed!`, 'warning');
       } else {
         addToast(`Downloaded "${file}" successfully`, 'success');
       }
@@ -219,7 +221,7 @@ export default function TestSitePage() {
   const handleRedirect = (label: string, url: string) => {
     const result = simulateAttack(VULN_ACTIONS.redirect(url), `Redirect: "${url}"`);
     if (result.isAttack) {
-      addToast(`Redirect blocked — suspicious URL: ${url}`, 'warning');
+      addToast(`⚠️ Redirecting to unvalidated URL: ${url} — open redirect exploited!`, 'warning');
     } else {
       addToast(`Redirecting to ${label}...`, 'info');
     }

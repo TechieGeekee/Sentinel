@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSecurityContext } from '@/contexts/SecurityContext';
-import { Bug, AlertTriangle, Shield, ExternalLink, ChevronDown } from 'lucide-react';
+import { detectAttack } from '@/lib/attackDetection';
+import { Bug, AlertTriangle, Shield, ExternalLink, ChevronDown, ShieldAlert } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface VulnEndpoint {
@@ -91,14 +92,14 @@ const vulnerableEndpoints: VulnEndpoint[] = [
 export function VulnerableTestSite() {
   const { analyzeUrl } = useSecurityContext();
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
-  const [attackResults, setAttackResults] = useState<Record<number, { detected: boolean; blocked: boolean } | null>>({});
+  const [attackResults, setAttackResults] = useState<Record<number, { detected: boolean; recommendation: string; attackType: string } | null>>({});
 
   const launchAttack = (endpoint: VulnEndpoint, index: number) => {
     const fullUrl = endpoint.path + endpoint.payloadExample;
     const result = analyzeUrl(fullUrl, '192.168.1.100', 'GET');
     setAttackResults(prev => ({
       ...prev,
-      [index]: { detected: result.isAttack, blocked: result.isAttack },
+      [index]: { detected: result.isAttack, recommendation: result.recommendation, attackType: result.attackType || '' },
     }));
   };
 
@@ -149,11 +150,11 @@ export function VulnerableTestSite() {
                   {attackResults[index] && (
                     <span className={cn(
                       "text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ml-auto",
-                      attackResults[index]?.blocked
-                        ? "bg-cyber-green/20 text-cyber-green"
+                      attackResults[index]?.detected
+                        ? "bg-amber-500/20 text-amber-400"
                         : "bg-cyber-red/20 text-cyber-red"
                     )}>
-                      {attackResults[index]?.blocked ? '✓ DETECTED & BLOCKED' : '✗ MISSED'}
+                      {attackResults[index]?.detected ? '⚠ DETECTED' : '✗ MISSED'}
                     </span>
                   )}
                 </div>
@@ -193,6 +194,17 @@ export function VulnerableTestSite() {
                 >
                   🚀 SIMULATE ATTACK
                 </button>
+
+                {/* Prevention Tips */}
+                {attackResults[index]?.detected && (
+                  <div className="mt-3 p-3 rounded-lg border border-amber-500/30 bg-amber-500/10">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+                      <span className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-wider">How to Prevent This</span>
+                    </div>
+                    <p className="text-xs text-amber-200/80">{attackResults[index]?.recommendation}</p>
+                  </div>
+                )}
               </div>
             )}
           </div>
