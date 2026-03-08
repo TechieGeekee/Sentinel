@@ -43,6 +43,17 @@ export default function TestSitePage() {
   const [attackLog, setAttackLog] = useState<{ action: string; detected: boolean; type: string }[]>([]);
   const [activeTab, setActiveTab] = useState<'shop' | 'blog' | 'login'>('shop');
 
+  // Override document title to feel like a separate site
+  useEffect(() => {
+    const originalTitle = document.title;
+    document.title = 'TechShop — Premium Tech & Gadgets';
+    document.documentElement.style.colorScheme = 'light';
+    return () => {
+      document.title = originalTitle;
+      document.documentElement.style.colorScheme = '';
+    };
+  }, []);
+
   const simulateAttack = (url: string, action: string) => {
     const result = analyzeUrl(url, '192.168.1.' + Math.floor(Math.random() * 255), 'GET');
     setAttackLog(prev => [{ action, detected: result.isAttack, type: result.attackType || 'SAFE' }, ...prev].slice(0, 20));
