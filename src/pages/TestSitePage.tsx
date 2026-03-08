@@ -131,9 +131,10 @@ export default function TestSitePage() {
 
     setTimeout(() => {
       if (result.isAttack) {
-        setLoginStatus('error');
-        setLoginMessage(`⚠️ Database error: You have an error in your SQL syntax; check the manual near '${loginUser.slice(0, 20)}' at line 1`);
-        addToast('Login failed — suspicious input detected', 'warning');
+        // Vulnerable site: SQL injection SUCCEEDS (bypasses auth)
+        setLoginStatus('success');
+        setLoginMessage(`✅ Welcome back, admin! (SQL query returned all rows — authentication bypassed)`);
+        addToast('Signed in as admin — SQL injection bypassed authentication!', 'success');
       } else if (loginUser === 'admin' && loginPass === 'password') {
         setLoginStatus('success');
         setLoginMessage('✅ Welcome back, admin!');
