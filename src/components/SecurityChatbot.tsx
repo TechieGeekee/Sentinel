@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { useSecurityContext } from '@/contexts/SecurityContext';
 import { Bot, Send, X, MessageCircle, Shield, Sparkles, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { supabase } from '@/integrations/supabase/client';
+
 
 interface ChatMessage {
   id: string;
