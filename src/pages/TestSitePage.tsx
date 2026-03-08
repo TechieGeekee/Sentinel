@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { useSecurityContext } from '@/contexts/SecurityContext';
-import { Link } from 'react-router-dom';
 import {
   Search, ShoppingCart, User, Menu, Star, Heart, MessageSquare,
-  ChevronRight, Mail, MapPin, Phone, ArrowRight, AlertTriangle,
-  Shield, ExternalLink
+  ChevronRight, Mail, MapPin, Phone, ArrowRight, ExternalLink
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -43,7 +41,6 @@ export default function TestSitePage() {
   const [loginPass, setLoginPass] = useState('');
   const [fetchUrl, setFetchUrl] = useState('');
   const [attackLog, setAttackLog] = useState<{ action: string; detected: boolean; type: string }[]>([]);
-  const [showAttackLog, setShowAttackLog] = useState(false);
   const [activeTab, setActiveTab] = useState<'shop' | 'blog' | 'login'>('shop');
 
   const simulateAttack = (url: string, action: string) => {
@@ -84,48 +81,6 @@ export default function TestSitePage() {
 
   return (
     <div className="min-h-screen" style={{ background: '#f8fafc', color: '#0f172a' }}>
-      {/* Sentinel Detection Banner */}
-      <div className="sticky top-0 z-50 bg-card border-b border-border px-4 py-2 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Shield className="w-4 h-4 text-primary" />
-          <span className="text-xs font-mono text-primary font-bold">SENTINEL MONITORING ACTIVE</span>
-          <span className="w-2 h-2 rounded-full bg-cyber-green animate-pulse" />
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setShowAttackLog(!showAttackLog)}
-            className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
-          >
-            <AlertTriangle className="w-3 h-3" />
-            {attackLog.filter(a => a.detected).length} detected
-          </button>
-          <Link to="/" className="text-xs font-mono text-primary hover:underline flex items-center gap-1">
-            <ExternalLink className="w-3 h-3" /> Dashboard
-          </Link>
-        </div>
-      </div>
-
-      {/* Attack Log Overlay */}
-      {showAttackLog && attackLog.length > 0 && (
-        <div className="fixed top-12 right-4 z-40 w-80 bg-card border border-border rounded-xl shadow-2xl p-4 animate-fade-in max-h-80 overflow-auto">
-          <h4 className="text-xs font-mono text-muted-foreground uppercase mb-2">Detection Log</h4>
-          {attackLog.map((log, i) => (
-            <div key={i} className="flex items-center gap-2 py-1.5 border-b border-border/30 last:border-0">
-              <span className={cn(
-                "w-2 h-2 rounded-full flex-shrink-0",
-                log.detected ? "bg-destructive" : "bg-cyber-green"
-              )} />
-              <span className="text-[10px] font-mono text-foreground truncate flex-1">{log.action}</span>
-              <span className={cn(
-                "text-[9px] font-mono font-bold px-1.5 py-0.5 rounded",
-                log.detected ? "bg-destructive/20 text-destructive" : "bg-cyber-green/20 text-cyber-green"
-              )}>
-                {log.detected ? log.type : 'SAFE'}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
 
       {/* Main Website Header */}
       <header style={{ background: '#1e293b' }} className="text-white">
