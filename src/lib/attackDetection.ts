@@ -53,6 +53,7 @@ export interface AttackLog {
   confidence: number;
   userAgent?: string;
   requestMethod: string;
+  recommendation: string;
 }
 
 // Comprehensive attack patterns database
@@ -568,6 +569,7 @@ export function createAttackLog(
     confidence: detection.confidence,
     userAgent,
     requestMethod: detection.requestMethod || 'GET',
+    recommendation: detection.recommendation,
   };
 }
 
