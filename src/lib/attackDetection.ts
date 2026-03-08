@@ -53,6 +53,7 @@ export interface AttackLog {
   confidence: number;
   userAgent?: string;
   requestMethod: string;
+  recommendation: string;
 }
 
 // Comprehensive attack patterns database
