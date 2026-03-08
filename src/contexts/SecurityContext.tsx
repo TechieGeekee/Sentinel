@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { 
   AttackLog, 
   DetectionResult, 
@@ -7,6 +7,8 @@ import {
   AttackType,
   SeverityLevel 
 } from '@/lib/attackDetection';
+
+const BROADCAST_CHANNEL_NAME = 'sentinel-attacks';
 
 interface SecurityContextType {
   attackLogs: AttackLog[];
