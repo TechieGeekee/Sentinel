@@ -8,7 +8,7 @@ const navItems = [
   { path: '/attacks', icon: AlertTriangle, label: 'Attack Logs' },
   { path: '/analyze', icon: Search, label: 'URL Analyzer' },
   { path: '/vulnerable', icon: Bug, label: 'Vuln Endpoints' },
-  { path: '/test-site', icon: Globe, label: 'Test Website' },
+  { path: '/shop', icon: Globe, label: 'Test Website ↗' },
 ];
 
 export function Sidebar() {
