@@ -104,11 +104,11 @@ export function SecurityProvider({ children }: { children: React.ReactNode }) {
   
   const analyzeUrl = useCallback((url: string, sourceIP?: string, method?: string) => {
     const detection = detectAttack(url, sourceIP, method);
-    if (detection.isAttack && isMonitoring) {
+    if (detection.isAttack) {
       addAttack(detection);
     }
     return detection;
-  }, [addAttack, isMonitoring]);
+  }, [addAttack]);
   
   const clearLogs = useCallback(() => {
     setAttackLogs([]);
