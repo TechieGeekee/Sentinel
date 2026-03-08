@@ -2,95 +2,92 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Cybersecurity Dark Theme */
+    --background: 220 20% 6%;
+    --foreground: 210 20% 95%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 220 18% 10%;
+    --card-foreground: 210 20% 95%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 220 18% 10%;
+    --popover-foreground: 210 20% 95%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* Neon Cyan Primary */
+    --primary: 185 100% 50%;
+    --primary-foreground: 220 20% 6%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Deep Navy Secondary */
+    --secondary: 220 25% 15%;
+    --secondary-foreground: 210 20% 95%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 220 15% 18%;
+    --muted-foreground: 220 10% 55%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* Accent Neon */
+    --accent: 185 100% 40%;
+    --accent-foreground: 220 20% 6%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    /* Alert Red */
+    --destructive: 0 85% 55%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 220 20% 18%;
+    --input: 220 20% 15%;
+    --ring: 185 100% 50%;
 
     --radius: 0.5rem;
 
-    --sidebar-background: 0 0% 98%;
+    /* Extended Cybersecurity Palette */
+    --cyber-cyan: 185 100% 50%;
+    --cyber-cyan-glow: 185 100% 60%;
+    --cyber-green: 145 80% 45%;
+    --cyber-yellow: 45 100% 55%;
+    --cyber-orange: 25 95% 55%;
+    --cyber-red: 0 85% 55%;
+    --cyber-purple: 270 80% 60%;
+    --cyber-blue: 210 100% 55%;
+    
+    /* Severity Colors */
+    --severity-low: 145 80% 45%;
+    --severity-medium: 45 100% 55%;
+    --severity-high: 25 95% 55%;
+    --severity-critical: 0 85% 55%;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
+    /* Terminal Colors */
+    --terminal-bg: 220 25% 5%;
+    --terminal-text: 145 80% 55%;
+    --terminal-prompt: 185 100% 50%;
 
-    --sidebar-primary: 240 5.9% 10%;
+    /* Chart Colors */
+    --chart-1: 185 100% 50%;
+    --chart-2: 145 80% 45%;
+    --chart-3: 45 100% 55%;
+    --chart-4: 270 80% 60%;
+    --chart-5: 0 85% 55%;
 
-    --sidebar-primary-foreground: 0 0% 98%;
+    /* Gradients */
+    --gradient-cyber: linear-gradient(135deg, hsl(185 100% 50%), hsl(210 100% 55%));
+    --gradient-alert: linear-gradient(135deg, hsl(0 85% 55%), hsl(25 95% 55%));
+    --gradient-success: linear-gradient(135deg, hsl(145 80% 45%), hsl(185 100% 50%));
+    --gradient-dark: linear-gradient(180deg, hsl(220 20% 8%), hsl(220 20% 4%));
 
-    --sidebar-accent: 240 4.8% 95.9%;
+    /* Shadows */
+    --shadow-cyber: 0 0 20px hsl(185 100% 50% / 0.3);
+    --shadow-alert: 0 0 20px hsl(0 85% 55% / 0.4);
+    --shadow-card: 0 4px 20px hsl(0 0% 0% / 0.4);
 
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 220 25% 8%;
+    --sidebar-foreground: 210 20% 90%;
+    --sidebar-primary: 185 100% 50%;
+    --sidebar-primary-foreground: 220 20% 6%;
+    --sidebar-accent: 220 25% 15%;
+    --sidebar-accent-foreground: 210 20% 90%;
+    --sidebar-border: 220 20% 15%;
+    --sidebar-ring: 185 100% 50%;
   }
 }
 
@@ -100,6 +97,228 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
   }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-background;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-muted rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/50;
+  }
+}
+
+@layer components {
+  /* Cyber Glow Effects */
+  .cyber-glow {
+    box-shadow: 0 0 20px hsl(var(--cyber-cyan) / 0.3),
+                0 0 40px hsl(var(--cyber-cyan) / 0.1);
+  }
+
+  .cyber-glow-strong {
+    box-shadow: 0 0 30px hsl(var(--cyber-cyan) / 0.5),
+                0 0 60px hsl(var(--cyber-cyan) / 0.2);
+  }
+
+  .alert-glow {
+    box-shadow: 0 0 20px hsl(var(--cyber-red) / 0.4),
+                0 0 40px hsl(var(--cyber-red) / 0.2);
+  }
+
+  /* Animated Border */
+  .cyber-border {
+    position: relative;
+  }
+
+  .cyber-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, hsl(var(--cyber-cyan)), transparent, hsl(var(--cyber-cyan)));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: borderRotate 4s linear infinite;
+  }
+
+  @keyframes borderRotate {
+    to {
+      background: linear-gradient(495deg, hsl(var(--cyber-cyan)), transparent, hsl(var(--cyber-cyan)));
+    }
+  }
+
+  /* Terminal Style */
+  .terminal-text {
+    font-family: 'JetBrains Mono', monospace;
+    color: hsl(var(--terminal-text));
+  }
+
+  /* Stat Card */
+  .stat-card {
+    @apply bg-card rounded-lg p-4 border border-border/50 transition-all duration-300;
+  }
+
+  .stat-card:hover {
+    @apply border-primary/50;
+    box-shadow: 0 0 20px hsl(var(--cyber-cyan) / 0.1);
+  }
+
+  /* Attack Type Badges */
+  .badge-sql {
+    @apply bg-cyber-purple/20 text-cyber-purple border border-cyber-purple/50;
+  }
+
+  .badge-xss {
+    @apply bg-cyber-orange/20 text-cyber-orange border border-cyber-orange/50;
+  }
+
+  .badge-traversal {
+    @apply bg-cyber-yellow/20 text-cyber-yellow border border-cyber-yellow/50;
+  }
+
+  .badge-cmd {
+    @apply bg-cyber-red/20 text-cyber-red border border-cyber-red/50;
+  }
+
+  .badge-ssrf {
+    @apply bg-cyber-blue/20 text-cyber-blue border border-cyber-blue/50;
+  }
+
+  /* Pulse Animation */
+  .pulse-cyber {
+    animation: pulseCyber 2s ease-in-out infinite;
+  }
+
+  @keyframes pulseCyber {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.6;
+    }
+  }
+
+  /* Scan Line Effect */
+  .scanline {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scanline::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, hsl(var(--cyber-cyan) / 0.5), transparent);
+    animation: scanMove 3s linear infinite;
+  }
+
+  @keyframes scanMove {
+    0% {
+      top: 0;
+    }
+    100% {
+      top: 100%;
+    }
+  }
+
+  /* Grid Background */
+  .grid-bg {
+    background-image: 
+      linear-gradient(hsl(var(--border) / 0.3) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--border) / 0.3) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* Gradient Text */
+  .gradient-text-cyber {
+    background: linear-gradient(135deg, hsl(var(--cyber-cyan)), hsl(var(--cyber-blue)));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Data Table */
+  .data-row {
+    @apply border-b border-border/30 transition-colors;
+  }
+
+  .data-row:hover {
+    @apply bg-muted/30;
+  }
+
+  /* Status Indicators */
+  .status-active {
+    @apply relative;
+  }
+
+  .status-active::before {
+    content: '';
+    @apply absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-cyber-green;
+    animation: statusPulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes statusPulse {
+    0%, 100% {
+      box-shadow: 0 0 0 0 hsl(var(--cyber-green) / 0.4);
+    }
+    50% {
+      box-shadow: 0 0 0 6px hsl(var(--cyber-green) / 0);
+    }
+  }
+}
+
+@layer utilities {
+  .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Severity Utilities */
+  .text-severity-low { color: hsl(var(--severity-low)); }
+  .text-severity-medium { color: hsl(var(--severity-medium)); }
+  .text-severity-high { color: hsl(var(--severity-high)); }
+  .text-severity-critical { color: hsl(var(--severity-critical)); }
+
+  .bg-severity-low { background-color: hsl(var(--severity-low) / 0.2); }
+  .bg-severity-medium { background-color: hsl(var(--severity-medium) / 0.2); }
+  .bg-severity-high { background-color: hsl(var(--severity-high) / 0.2); }
+  .bg-severity-critical { background-color: hsl(var(--severity-critical) / 0.2); }
+
+  /* Cyber Colors */
+  .text-cyber-cyan { color: hsl(var(--cyber-cyan)); }
+  .text-cyber-green { color: hsl(var(--cyber-green)); }
+  .text-cyber-yellow { color: hsl(var(--cyber-yellow)); }
+  .text-cyber-orange { color: hsl(var(--cyber-orange)); }
+  .text-cyber-red { color: hsl(var(--cyber-red)); }
+  .text-cyber-purple { color: hsl(var(--cyber-purple)); }
+  .text-cyber-blue { color: hsl(var(--cyber-blue)); }
+
+  .bg-cyber-cyan { background-color: hsl(var(--cyber-cyan)); }
+  .bg-cyber-green { background-color: hsl(var(--cyber-green)); }
+  .bg-cyber-yellow { background-color: hsl(var(--cyber-yellow)); }
+  .bg-cyber-orange { background-color: hsl(var(--cyber-orange)); }
+  .bg-cyber-red { background-color: hsl(var(--cyber-red)); }
+  .bg-cyber-purple { background-color: hsl(var(--cyber-purple)); }
+  .bg-cyber-blue { background-color: hsl(var(--cyber-blue)); }
+
+  .border-cyber-cyan { border-color: hsl(var(--cyber-cyan)); }
+  .border-cyber-green { border-color: hsl(var(--cyber-green)); }
+  .border-cyber-red { border-color: hsl(var(--cyber-red)); }
 }
