@@ -56,7 +56,38 @@ function calculateThreatLevel(stats: Partial<SecurityStats>): 'SAFE' | 'LOW' | '
 export function SecurityProvider({ children }: { children: React.ReactNode }) {
   const [attackLogs, setAttackLogs] = useState<AttackLog[]>([]);
   const [isMonitoring, setIsMonitoring] = useState(false);
-  
+  const channelRef = React.useRef<BroadcastChannel | null>(null);
+
+  // Cross-tab sync via BroadcastChannel
+  useEffect(() => {
+    try {
+      const channel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+      channelRef.current = channel;
+
+      channel.onmessage = (event) => {
+        if (event.data?.type === 'NEW_ATTACK' && event.data.log) {
+          const log = {
+            ...event.data.log,
+            timestamp: new Date(event.data.log.timestamp),
+          } as AttackLog;
+          setAttackLogs(prev => {
+            // Deduplicate by ID
+            if (prev.some(l => l.id === log.id)) return prev;
+            return [log, ...prev];
+          });
+        }
+      };
+
+      return () => {
+        channel.close();
+        channelRef.current = null;
+      };
+    } catch {
+      // BroadcastChannel not supported
+      return;
+    }
+  }, []);
+
   const stats: SecurityStats = React.useMemo(() => {
     const attacksByType: Record<string, number> = {};
     const attacksBySeverity: Record<string, number> = {};
