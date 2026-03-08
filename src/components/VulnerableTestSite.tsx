@@ -194,6 +194,17 @@ export function VulnerableTestSite() {
                 >
                   🚀 SIMULATE ATTACK
                 </button>
+
+                {/* Prevention Tips */}
+                {attackResults[index]?.detected && (
+                  <div className="mt-3 p-3 rounded-lg border border-amber-500/30 bg-amber-500/10">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+                      <span className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-wider">How to Prevent This</span>
+                    </div>
+                    <p className="text-xs text-amber-200/80">{attackResults[index]?.recommendation}</p>
+                  </div>
+                )}
               </div>
             )}
           </div>
