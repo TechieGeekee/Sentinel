@@ -3,6 +3,7 @@ import {
   Search, Bug, Globe, Sun, Moon
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import sentinelLogo from '@/assets/sentinel-logo.png';
 import { useSecurityContext } from '@/contexts/SecurityContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
