@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { SecurityProvider } from "@/contexts/SecurityContext";
 import { SecurityChatbot } from "@/components/SecurityChatbot";
 import Index from "./pages/Index";
@@ -14,6 +14,31 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
+function AppRoutes() {
+  const location = useLocation();
+  const isTestSite = location.pathname.startsWith('/shop');
+
+  return (
+    <>
+      <Routes>
+        {/* Sentinel Dashboard */}
+        <Route path="/" element={<Index />} />
+        <Route path="/attacks" element={<AttacksPage />} />
+        <Route path="/analyze" element={<AnalyzePage />} />
+        <Route path="/vulnerable" element={<VulnerablePage />} />
+        {/* Separate "TechShop" website */}
+        <Route path="/shop" element={<TestSitePage />} />
+        <Route path="/shop/*" element={<TestSitePage />} />
+        {/* Legacy redirect */}
+        <Route path="/test-site" element={<TestSitePage />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+      {/* Only show Sentinel chatbot outside the test site */}
+      {!isTestSite && <SecurityChatbot />}
+    </>
+  );
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -21,15 +46,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/attacks" element={<AttacksPage />} />
-            <Route path="/analyze" element={<AnalyzePage />} />
-            <Route path="/vulnerable" element={<VulnerablePage />} />
-            <Route path="/test-site" element={<TestSitePage />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-          <SecurityChatbot />
+          <AppRoutes />
         </BrowserRouter>
       </SecurityProvider>
     </TooltipProvider>
