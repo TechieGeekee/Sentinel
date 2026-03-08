@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSecurityContext } from '@/contexts/SecurityContext';
-import { Bug, AlertTriangle, Shield, ExternalLink, ChevronDown } from 'lucide-react';
+import { detectAttack } from '@/lib/attackDetection';
+import { Bug, AlertTriangle, Shield, ExternalLink, ChevronDown, ShieldAlert } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface VulnEndpoint {
