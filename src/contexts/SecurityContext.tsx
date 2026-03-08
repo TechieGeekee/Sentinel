@@ -132,6 +132,12 @@ export function SecurityProvider({ children }: { children: React.ReactNode }) {
     const log = createAttackLog(detection, userAgent);
     if (log) {
       setAttackLogs(prev => [log, ...prev]);
+      // Broadcast to other tabs
+      try {
+        channelRef.current?.postMessage({ type: 'NEW_ATTACK', log });
+      } catch {
+        // ignore
+      }
     }
   }, []);
   
