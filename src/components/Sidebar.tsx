@@ -6,6 +6,7 @@ import { Link, useLocation } from 'react-router-dom';
 import sentinelLogo from '@/assets/sentinel-logo.png';
 import { useSecurityContext } from '@/contexts/SecurityContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useAuth } from '@/contexts/AuthContext';
 import AttackGuidePDF from '@/components/AttackGuide';
 import { cn } from '@/lib/utils';
 
