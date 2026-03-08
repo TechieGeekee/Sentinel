@@ -8,7 +8,7 @@ import {
   SeverityLevel 
 } from '@/lib/attackDetection';
 
-const BROADCAST_CHANNEL_NAME = 'sentinel-attacks';
+const STORAGE_KEY = 'sentinel-attack-sync';
 
 interface SecurityContextType {
   attackLogs: AttackLog[];
