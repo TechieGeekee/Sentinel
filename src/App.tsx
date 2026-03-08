@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { SecurityProvider } from "@/contexts/SecurityContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import { SecurityChatbot } from "@/components/SecurityChatbot";
 import Index from "./pages/Index";
 import AttacksPage from "./pages/AttacksPage";
@@ -21,19 +22,15 @@ function AppRoutes() {
   return (
     <>
       <Routes>
-        {/* Sentinel Dashboard */}
         <Route path="/" element={<Index />} />
         <Route path="/attacks" element={<AttacksPage />} />
         <Route path="/analyze" element={<AnalyzePage />} />
         <Route path="/vulnerable" element={<VulnerablePage />} />
-        {/* Separate "TechShop" website */}
         <Route path="/shop" element={<TestSitePage />} />
         <Route path="/shop/*" element={<TestSitePage />} />
-        {/* Legacy redirect */}
         <Route path="/test-site" element={<TestSitePage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-      {/* Only show Sentinel chatbot outside the test site */}
       {!isTestSite && <SecurityChatbot />}
     </>
   );
@@ -42,13 +39,15 @@ function AppRoutes() {
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <SecurityProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-      </SecurityProvider>
+      <ThemeProvider>
+        <SecurityProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </SecurityProvider>
+      </ThemeProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

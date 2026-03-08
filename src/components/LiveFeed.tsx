@@ -1,7 +1,7 @@
 import { useSecurityContext } from '@/contexts/SecurityContext';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { AlertTriangle, Shield } from 'lucide-react';
+import { Shield } from 'lucide-react';
 import { AttackType } from '@/lib/attackDetection';
 
 const attackTypeIcons: Record<AttackType, string> = {
@@ -28,38 +28,39 @@ export function LiveFeed() {
           "w-2 h-2 rounded-full",
           isMonitoring ? "bg-cyber-green animate-pulse" : "bg-muted-foreground"
         )} />
-        <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
+        <span className="text-sm font-semibold text-foreground">
           Live Threat Feed
         </span>
       </div>
 
       {recentLogs.length === 0 ? (
-        <div className="flex items-center justify-center py-8 text-muted-foreground">
-          <Shield className="w-8 h-8 opacity-30" />
+        <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
+          <Shield className="w-8 h-8 opacity-20 mb-2" />
+          <p className="text-xs">No threats detected</p>
         </div>
       ) : (
-        <div className="space-y-2 max-h-[400px] overflow-y-auto">
+        <div className="space-y-2 max-h-[380px] overflow-y-auto">
           {recentLogs.map((log, i) => (
             <div
               key={log.id}
               className={cn(
-                "flex items-start gap-3 p-3 rounded-lg bg-muted/20 border border-border/30",
-                "transition-all hover:border-border/60",
-                i === 0 && "animate-slide-in-right border-primary/30"
+                "flex items-start gap-3 p-3 rounded-xl bg-muted/30 border border-border/50",
+                "transition-all hover:bg-muted/50",
+                i === 0 && "animate-fade-in border-primary/20"
               )}
             >
-              <span className="text-lg flex-shrink-0 mt-0.5">{attackTypeIcons[log.attackType] || '⚠️'}</span>
+              <span className="text-base flex-shrink-0 mt-0.5">{attackTypeIcons[log.attackType] || '⚠️'}</span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono font-bold text-foreground">
+                  <span className="text-xs font-semibold text-foreground">
                     {log.attackType.replace(/_/g, ' ')}
                   </span>
                   <span className={cn(
-                    "text-[9px] font-mono font-bold px-1.5 py-0.5 rounded",
-                    log.severity === 'CRITICAL' && "bg-severity-critical text-primary-foreground",
-                    log.severity === 'HIGH' && "bg-severity-high text-primary-foreground",
-                    log.severity === 'MEDIUM' && "bg-severity-medium text-primary-foreground",
-                    log.severity === 'LOW' && "bg-severity-low text-primary-foreground",
+                    "text-[9px] font-bold px-1.5 py-0.5 rounded-md",
+                    log.severity === 'CRITICAL' && "bg-severity-critical text-severity-critical",
+                    log.severity === 'HIGH' && "bg-severity-high text-severity-high",
+                    log.severity === 'MEDIUM' && "bg-severity-medium text-severity-medium",
+                    log.severity === 'LOW' && "bg-severity-low text-severity-low",
                   )}>
                     {log.severity}
                   </span>
@@ -67,7 +68,7 @@ export function LiveFeed() {
                 <p className="text-[10px] font-mono text-muted-foreground mt-0.5 truncate">
                   {log.sourceIP} → {log.targetURL}
                 </p>
-                <p className="text-[10px] font-mono text-muted-foreground/60 mt-0.5">
+                <p className="text-[10px] text-muted-foreground/60 mt-0.5">
                   {format(log.timestamp, 'HH:mm:ss')} • {log.blocked ? '✓ Blocked' : '✗ Passed'}
                 </p>
               </div>

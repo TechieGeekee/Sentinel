@@ -2,13 +2,6 @@ import { Shield, AlertTriangle, ShieldCheck, Activity, Target, TrendingUp } from
 import { useSecurityContext } from '@/contexts/SecurityContext';
 import { cn } from '@/lib/utils';
 
-const severityConfig = {
-  LOW: { color: 'text-severity-low', bg: 'bg-severity-low' },
-  MEDIUM: { color: 'text-severity-medium', bg: 'bg-severity-medium' },
-  HIGH: { color: 'text-severity-high', bg: 'bg-severity-high' },
-  CRITICAL: { color: 'text-severity-critical', bg: 'bg-severity-critical' },
-};
-
 export function StatsCards() {
   const { stats } = useSecurityContext();
 
@@ -19,7 +12,8 @@ export function StatsCards() {
       icon: AlertTriangle,
       color: 'text-cyber-red',
       bgColor: 'bg-cyber-red/10',
-      borderColor: 'border-cyber-red/30',
+      borderColor: 'border-cyber-red/20',
+      accent: 'from-cyber-red/20 to-transparent',
     },
     {
       label: 'Blocked',
@@ -27,7 +21,8 @@ export function StatsCards() {
       icon: ShieldCheck,
       color: 'text-cyber-green',
       bgColor: 'bg-cyber-green/10',
-      borderColor: 'border-cyber-green/30',
+      borderColor: 'border-cyber-green/20',
+      accent: 'from-cyber-green/20 to-transparent',
     },
     {
       label: 'Critical',
@@ -35,7 +30,8 @@ export function StatsCards() {
       icon: Target,
       color: 'text-severity-critical',
       bgColor: 'bg-severity-critical',
-      borderColor: 'border-cyber-red/30',
+      borderColor: 'border-cyber-red/20',
+      accent: 'from-cyber-red/10 to-transparent',
     },
     {
       label: 'High Severity',
@@ -43,7 +39,8 @@ export function StatsCards() {
       icon: Activity,
       color: 'text-severity-high',
       bgColor: 'bg-severity-high',
-      borderColor: 'border-cyber-orange/30',
+      borderColor: 'border-cyber-orange/20',
+      accent: 'from-cyber-orange/10 to-transparent',
     },
   ];
 
@@ -53,21 +50,22 @@ export function StatsCards() {
         <div
           key={card.label}
           className={cn(
-            "stat-card relative overflow-hidden",
+            "stat-card relative overflow-hidden group",
             card.borderColor
           )}
         >
-          <div className="flex items-start justify-between">
+          {/* Background accent gradient */}
+          <div className={cn("absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl rounded-full -mr-8 -mt-8 opacity-50 group-hover:opacity-80 transition-opacity", card.accent)} />
+          
+          <div className="relative flex items-start justify-between">
             <div>
-              <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{card.label}</p>
-              <p className={cn("text-3xl font-bold mt-1 font-mono", card.color)}>{card.value}</p>
+              <p className="text-xs font-medium text-muted-foreground">{card.label}</p>
+              <p className={cn("text-3xl font-bold mt-2 font-mono tracking-tight", card.color)}>{card.value}</p>
             </div>
-            <div className={cn("p-2 rounded-lg", card.bgColor)}>
+            <div className={cn("p-2.5 rounded-xl", card.bgColor)}>
               <card.icon className={cn("w-5 h-5", card.color)} />
             </div>
           </div>
-          {/* Decorative line */}
-          <div className={cn("absolute bottom-0 left-0 h-0.5 w-full opacity-50", card.bgColor)} />
         </div>
       ))}
     </div>
