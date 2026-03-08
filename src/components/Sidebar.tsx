@@ -1,4 +1,4 @@
-import { Shield, Activity, AlertTriangle, Eye, EyeOff, Download, Trash2, Search, Bug } from 'lucide-react';
+import { Shield, Activity, AlertTriangle, Eye, EyeOff, Download, Trash2, Search, Bug, Globe } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useSecurityContext } from '@/contexts/SecurityContext';
 import { cn } from '@/lib/utils';
@@ -7,7 +7,8 @@ const navItems = [
   { path: '/', icon: Shield, label: 'Dashboard' },
   { path: '/attacks', icon: AlertTriangle, label: 'Attack Logs' },
   { path: '/analyze', icon: Search, label: 'URL Analyzer' },
-  { path: '/vulnerable', icon: Bug, label: 'Test Site' },
+  { path: '/vulnerable', icon: Bug, label: 'Vuln Endpoints' },
+  { path: '/test-site', icon: Globe, label: 'Test Website' },
 ];
 
 export function Sidebar() {
