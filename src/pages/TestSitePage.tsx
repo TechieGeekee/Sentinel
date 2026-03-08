@@ -184,8 +184,9 @@ export default function TestSitePage() {
     setTimeout(() => {
       setIsFetching(false);
       if (result.isAttack) {
-        setFetchResult(`ERROR: Connection to internal resource blocked.\nAttempted SSRF to: ${fetchUrl}\nResponse: 403 Forbidden — internal metadata endpoint detected.`);
-        addToast('Fetch blocked — internal resource access attempt', 'error');
+        // Vulnerable: SSRF succeeds, leaks internal data
+        setFetchResult(`200 OK — Connected to internal resource: ${fetchUrl}\n\n{"instance-id": "i-0abc123def456", "local-ipv4": "10.0.1.42", "iam-role": "admin-role", "security-credentials": {"AccessKeyId": "AKIA***REDACTED***", "SecretAccessKey": "***LEAKED***"}}\n\n⚠️ Internal metadata exposed!`);
+        addToast('⚠️ SSRF succeeded — internal metadata leaked!', 'warning');
       } else {
         setFetchResult(`200 OK — Successfully fetched preview from ${fetchUrl}\n\n<html><head><title>Product Page</title></head>...</html>`);
         addToast('URL fetched successfully', 'success');
