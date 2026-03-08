@@ -221,7 +221,7 @@ export default function TestSitePage() {
   const handleRedirect = (label: string, url: string) => {
     const result = simulateAttack(VULN_ACTIONS.redirect(url), `Redirect: "${url}"`);
     if (result.isAttack) {
-      addToast(`Redirect blocked — suspicious URL: ${url}`, 'warning');
+      addToast(`⚠️ Redirecting to unvalidated URL: ${url} — open redirect exploited!`, 'warning');
     } else {
       addToast(`Redirecting to ${label}...`, 'info');
     }
