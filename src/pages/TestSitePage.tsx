@@ -41,7 +41,6 @@ export default function TestSitePage() {
   const [loginPass, setLoginPass] = useState('');
   const [fetchUrl, setFetchUrl] = useState('');
   const [attackLog, setAttackLog] = useState<{ action: string; detected: boolean; type: string }[]>([]);
-  const [showAttackLog, setShowAttackLog] = useState(false);
   const [activeTab, setActiveTab] = useState<'shop' | 'blog' | 'login'>('shop');
 
   const simulateAttack = (url: string, action: string) => {
