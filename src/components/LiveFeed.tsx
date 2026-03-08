@@ -69,7 +69,7 @@ export function LiveFeed() {
                   {log.sourceIP} → {log.targetURL}
                 </p>
                 <p className="text-[10px] text-muted-foreground/60 mt-0.5">
-                  {format(log.timestamp, 'HH:mm:ss')} • {log.blocked ? '✓ Blocked' : '✗ Passed'}
+                  {format(log.timestamp, 'HH:mm:ss')} • ⚠ Detected
                 </p>
               </div>
             </div>

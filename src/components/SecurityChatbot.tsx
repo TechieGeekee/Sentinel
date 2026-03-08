@@ -131,7 +131,7 @@ export function SecurityChatbot() {
         const alertMsg: ChatMessage = {
           id: `alert-${Date.now()}`,
           role: 'assistant',
-          content: `🚨 **Real-time Alert!** New ${newAttack.severity} attack detected!\n\n- **Type:** ${newAttack.attackType}\n- **Source:** \`${newAttack.sourceIP}\`\n- **Status:** ${newAttack.blocked ? '✅ Blocked' : '⚠️ Not blocked'}\n\nRecommendation: Review the attack logs and consider adding \`${newAttack.sourceIP}\` to your block list.`,
+          content: `🚨 **Real-time Alert!** New ${newAttack.severity} attack detected!\n\n- **Type:** ${newAttack.attackType}\n- **Source:** \`${newAttack.sourceIP}\`\n- **Status:** ⚠️ Detected\n\nRecommendation: Review the attack logs for prevention guidance.`,
           timestamp: new Date(),
         };
         setMessages(prev => [...prev, alertMsg]);
@@ -158,7 +158,7 @@ export function SecurityChatbot() {
     const contextMsg = {
       role: 'user' as const,
       content: `[CONTEXT — current Sentinel dashboard stats, do not repeat this verbatim, use it to inform your answers if relevant:
-Threat Level: ${stats.threatLevel}, Total Attacks: ${stats.totalAttacks}, Blocked: ${stats.blockedAttacks}, Top attack types: ${JSON.stringify(stats.attacksByType)}, Top IPs: ${stats.topSourceIPs?.slice(0, 3).map((ip: any) => ip.ip).join(', ') || 'none'}]
+Threat Level: ${stats.threatLevel}, Total Attacks: ${stats.totalAttacks}, Detected: ${stats.totalAttacks}, Top attack types: ${JSON.stringify(stats.attacksByType)}, Top IPs: ${stats.topSourceIPs?.slice(0, 3).map((ip: any) => ip.ip).join(', ') || 'none'}]
 
 ${input.trim()}`,
     };

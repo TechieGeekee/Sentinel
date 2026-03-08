@@ -100,8 +100,8 @@ export function Sidebar() {
             <p className="text-base font-bold font-mono text-foreground">{stats.totalAttacks}</p>
           </div>
           <div className="bg-muted/50 rounded-lg px-3 py-2">
-            <p className="text-[9px] font-mono text-muted-foreground">Blocked</p>
-            <p className="text-base font-bold font-mono text-cyber-green">{stats.blockedAttacks}</p>
+            <p className="text-[9px] font-mono text-muted-foreground">Detected</p>
+            <p className="text-base font-bold font-mono text-cyber-green">{stats.totalAttacks}</p>
           </div>
         </div>
       </div>

@@ -49,7 +49,7 @@ export function AttackLogTable({ limit }: { limit?: number }) {
             <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider">Source IP</th>
             <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider">Target</th>
             <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider">Confidence</th>
-            <th className="text-left py-3 px-4 text-xs font-mono text-muted-foreground uppercase tracking-wider">Status</th>
+            
           </tr>
         </thead>
         <tbody>
@@ -95,16 +95,6 @@ export function AttackLogTable({ limit }: { limit?: number }) {
                   </div>
                   <span className="text-[10px] font-mono text-muted-foreground">{log.confidence}%</span>
                 </div>
-              </td>
-              <td className="py-3 px-4">
-                <span className={cn(
-                  "inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono",
-                  log.blocked
-                    ? "bg-cyber-green/20 text-cyber-green"
-                    : "bg-cyber-red/20 text-cyber-red"
-                )}>
-                  {log.blocked ? '✓ BLOCKED' : '✗ PASSED'}
-                </span>
               </td>
             </tr>
           ))}
