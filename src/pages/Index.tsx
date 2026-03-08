@@ -4,9 +4,11 @@ import { AttackDistributionChart, SeverityChart, TimelineChart, AttackLegend } f
 import { AttackLogTable } from '@/components/AttackLogTable';
 import { LiveFeed } from '@/components/LiveFeed';
 import { TopAttackers } from '@/components/TopAttackers';
+import { RiskGauge } from '@/components/RiskGauge';
+import { useNotifications } from '@/hooks/useNotifications';
 import { Link } from 'react-router-dom';
 import { useSecurityContext } from '@/contexts/SecurityContext';
-import { ShieldCheck, ShieldOff, Zap, ArrowRight } from 'lucide-react';
+import { ShieldCheck, ShieldOff, Zap, ArrowRight, BarChart3, Brain } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const Index = () => {
