@@ -92,14 +92,14 @@ const vulnerableEndpoints: VulnEndpoint[] = [
 export function VulnerableTestSite() {
   const { analyzeUrl } = useSecurityContext();
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
-  const [attackResults, setAttackResults] = useState<Record<number, { detected: boolean; blocked: boolean } | null>>({});
+  const [attackResults, setAttackResults] = useState<Record<number, { detected: boolean; recommendation: string; attackType: string } | null>>({});
 
   const launchAttack = (endpoint: VulnEndpoint, index: number) => {
     const fullUrl = endpoint.path + endpoint.payloadExample;
     const result = analyzeUrl(fullUrl, '192.168.1.100', 'GET');
     setAttackResults(prev => ({
       ...prev,
-      [index]: { detected: result.isAttack, blocked: result.isAttack },
+      [index]: { detected: result.isAttack, recommendation: result.recommendation, attackType: result.attackType || '' },
     }));
   };
 
