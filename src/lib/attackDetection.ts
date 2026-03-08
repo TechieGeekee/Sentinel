@@ -569,6 +569,7 @@ export function createAttackLog(
     confidence: detection.confidence,
     userAgent,
     requestMethod: detection.requestMethod || 'GET',
+    recommendation: detection.recommendation,
   };
 }
 
