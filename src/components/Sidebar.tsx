@@ -1,11 +1,12 @@
 import {
   Shield, Activity, AlertTriangle, Eye, EyeOff, Download, Trash2,
-  Search, Bug, Globe, Sun, Moon, FileText, BarChart3, Brain
+  Search, Bug, Globe, Sun, Moon, FileText, BarChart3, Brain, LogOut
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import sentinelLogo from '@/assets/sentinel-logo.png';
 import { useSecurityContext } from '@/contexts/SecurityContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useAuth } from '@/contexts/AuthContext';
 import AttackGuidePDF from '@/components/AttackGuide';
 import { cn } from '@/lib/utils';
 
@@ -23,6 +24,7 @@ export function Sidebar() {
   const location = useLocation();
   const { isMonitoring, toggleMonitoring, stats, exportLogs, clearLogs } = useSecurityContext();
   const { theme, toggleTheme } = useTheme();
+  const { logout, username } = useAuth();
   const { generatePDF } = AttackGuidePDF();
 
   return (
@@ -135,6 +137,18 @@ export function Sidebar() {
             title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
           >
             {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+          </button>
+        </div>
+        {/* User + Logout */}
+        <div className="flex items-center justify-between pt-2 border-t border-border/50">
+          <span className="text-[10px] font-mono text-muted-foreground">
+            Logged in as <span className="text-primary font-semibold">{username || 'admin'}</span>
+          </span>
+          <button
+            onClick={logout}
+            className="flex items-center gap-1 px-2 py-1 text-[10px] font-mono rounded-md text-destructive hover:bg-destructive/10 transition-colors"
+          >
+            <LogOut className="w-3 h-3" /> Logout
           </button>
         </div>
       </div>
