@@ -1,6 +1,6 @@
 import {
   Shield, Activity, AlertTriangle, Eye, EyeOff, Download, Trash2,
-  Search, Bug, Globe, Sun, Moon
+  Search, Bug, Globe, Sun, Moon, FileText
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import sentinelLogo from '@/assets/sentinel-logo.png';
