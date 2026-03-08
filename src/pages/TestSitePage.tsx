@@ -106,9 +106,9 @@ export default function TestSitePage() {
     setTimeout(() => {
       setIsSearching(false);
       if (result.isAttack) {
-        // Simulate a "broken" response from a vulnerable server
-        addToast(`Server error: Unexpected SQL syntax near '${searchQuery.slice(0, 30)}'`, 'error');
-        setSearchResults([]);
+        // Vulnerable: attack succeeds, server returns broken data
+        addToast(`⚠️ Server error: Unexpected SQL syntax near '${searchQuery.slice(0, 30)}' — database dumped all rows`, 'warning');
+        setSearchResults(PRODUCTS); // Dumped all products
       } else {
         const filtered = PRODUCTS.filter(p =>
           p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
