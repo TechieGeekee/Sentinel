@@ -125,9 +125,11 @@ export function SecurityProvider({ children }: { children: React.ReactNode }) {
     const log = createAttackLog(detection, userAgent);
     if (log) {
       setAttackLogs(prev => [log, ...prev]);
-      // Broadcast to other tabs
+      // Broadcast to other tabs via localStorage
       try {
-        channelRef.current?.postMessage({ type: 'NEW_ATTACK', log });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(log));
+        // Remove immediately so future writes trigger storage event even with same data
+        localStorage.removeItem(STORAGE_KEY);
       } catch {
         // ignore
       }
