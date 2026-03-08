@@ -3,6 +3,7 @@ import {
   Search, Bug, Globe, Sun, Moon
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import sentinelLogo from '@/assets/sentinel-logo.png';
 import { useSecurityContext } from '@/contexts/SecurityContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
@@ -25,9 +26,7 @@ export function Sidebar() {
       {/* Logo */}
       <div className="p-5 border-b border-border">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <Shield className="w-5 h-5 text-primary" />
-          </div>
+          <img src={sentinelLogo} alt="Sentinel" className="w-10 h-10 rounded-xl" />
           <div>
             <h1 className="text-base font-bold font-display gradient-text-cyber tracking-tight">SENTINEL</h1>
             <p className="text-[9px] font-mono text-muted-foreground tracking-[0.2em] uppercase">Security Framework</p>
