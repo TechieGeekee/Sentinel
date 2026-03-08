@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSecurityContext } from '@/contexts/SecurityContext';
 import {
-  Search, ShoppingCart, User, Menu, Star, Heart, MessageSquare,
-  ChevronRight, Mail, MapPin, Phone, ArrowRight, ExternalLink
+  Search, ShoppingCart, User, Star, MessageSquare,
+  ChevronRight, Mail, MapPin, Phone, ArrowRight, ExternalLink,
+  Loader2, CheckCircle2, XCircle, AlertTriangle, X
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -19,12 +20,12 @@ const VULN_ACTIONS = {
 };
 
 const PRODUCTS = [
-  { id: 1, name: 'Wireless Noise-Cancelling Headphones', price: 299.99, rating: 4.8, reviews: 2341, image: '🎧', category: 'Electronics' },
-  { id: 2, name: 'Mechanical Keyboard RGB Pro', price: 149.99, rating: 4.6, reviews: 1892, image: '⌨️', category: 'Electronics' },
-  { id: 3, name: 'Ultra-Wide Curved Monitor 34"', price: 599.99, rating: 4.9, reviews: 876, image: '🖥️', category: 'Electronics' },
-  { id: 4, name: 'Smart Fitness Watch', price: 249.99, rating: 4.5, reviews: 3201, image: '⌚', category: 'Wearables' },
-  { id: 5, name: 'Portable Bluetooth Speaker', price: 79.99, rating: 4.3, reviews: 5123, image: '🔊', category: 'Audio' },
-  { id: 6, name: 'USB-C Hub Multiport Adapter', price: 49.99, rating: 4.7, reviews: 1456, image: '🔌', category: 'Accessories' },
+  { id: 1, name: 'Wireless Noise-Cancelling Headphones', price: 299.99, rating: 4.8, reviews: 2341, image: '🎧', category: 'Electronics', desc: 'Premium sound quality with active noise cancellation' },
+  { id: 2, name: 'Mechanical Keyboard RGB Pro', price: 149.99, rating: 4.6, reviews: 1892, image: '⌨️', category: 'Electronics', desc: 'Cherry MX switches with per-key RGB lighting' },
+  { id: 3, name: 'Ultra-Wide Curved Monitor 34"', price: 599.99, rating: 4.9, reviews: 876, image: '🖥️', category: 'Electronics', desc: 'WQHD 3440x1440 with 144Hz refresh rate' },
+  { id: 4, name: 'Smart Fitness Watch', price: 249.99, rating: 4.5, reviews: 3201, image: '⌚', category: 'Wearables', desc: 'GPS, heart rate, sleep tracking & more' },
+  { id: 5, name: 'Portable Bluetooth Speaker', price: 79.99, rating: 4.3, reviews: 5123, image: '🔊', category: 'Audio', desc: 'Waterproof with 20-hour battery life' },
+  { id: 6, name: 'USB-C Hub Multiport Adapter', price: 49.99, rating: 4.7, reviews: 1456, image: '🔌', category: 'Accessories', desc: '7-in-1 hub with HDMI, USB 3.0, SD card' },
 ];
 
 const BLOG_POSTS = [
@@ -33,17 +34,42 @@ const BLOG_POSTS = [
   { id: 3, title: 'The Future of Wearable Tech', excerpt: 'Smart watches are getting smarter...', date: 'Feb 28, 2026', comments: 35 },
 ];
 
+interface Toast {
+  id: number;
+  message: string;
+  type: 'success' | 'error' | 'warning' | 'info';
+}
+
+interface PostedComment {
+  id: number;
+  text: string;
+  time: string;
+  author: string;
+}
+
 export default function TestSitePage() {
-  const { analyzeUrl } = useSecurityContext();
+  const { analyzeUrl, isMonitoring } = useSecurityContext();
   const [searchQuery, setSearchQuery] = useState('');
   const [commentText, setCommentText] = useState('');
   const [loginUser, setLoginUser] = useState('');
   const [loginPass, setLoginPass] = useState('');
   const [fetchUrl, setFetchUrl] = useState('');
-  const [attackLog, setAttackLog] = useState<{ action: string; detected: boolean; type: string }[]>([]);
   const [activeTab, setActiveTab] = useState<'shop' | 'blog' | 'login'>('shop');
 
-  // Override document title to feel like a separate site
+  // Visual feedback states
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [searchResults, setSearchResults] = useState<typeof PRODUCTS | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
+  const [loginStatus, setLoginStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [loginMessage, setLoginMessage] = useState('');
+  const [postedComments, setPostedComments] = useState<PostedComment[]>([]);
+  const [isCommenting, setIsCommenting] = useState(false);
+  const [fetchResult, setFetchResult] = useState<string | null>(null);
+  const [isFetching, setIsFetching] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<typeof PRODUCTS[0] | null>(null);
+  const [cartCount, setCartCount] = useState(3);
+  const [downloadingFile, setDownloadingFile] = useState<string | null>(null);
+
   useEffect(() => {
     const originalTitle = document.title;
     document.title = 'TechShop — Premium Tech & Gadgets';
@@ -54,59 +80,230 @@ export default function TestSitePage() {
     };
   }, []);
 
-  const simulateAttack = (url: string, action: string) => {
-    const result = analyzeUrl(url, '192.168.1.' + Math.floor(Math.random() * 255), 'GET');
-    setAttackLog(prev => [{ action, detected: result.isAttack, type: result.attackType || 'SAFE' }, ...prev].slice(0, 20));
-    return result;
+  const addToast = useCallback((message: string, type: Toast['type'] = 'info') => {
+    const id = Date.now();
+    setToasts(prev => [...prev, { id, message, type }]);
+    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 4000);
+  }, []);
+
+  const removeToast = useCallback((id: number) => {
+    setToasts(prev => prev.filter(t => t.id !== id));
+  }, []);
+
+  const simulateAttack = (url: string, _action: string) => {
+    return analyzeUrl(url, '192.168.1.' + Math.floor(Math.random() * 255), 'GET');
   };
 
+  // ========== SEARCH ==========
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      simulateAttack(VULN_ACTIONS.search(searchQuery), `Search: "${searchQuery}"`);
-    }
+    if (!searchQuery.trim()) return;
+
+    setIsSearching(true);
+    setSearchResults(null);
+    const result = simulateAttack(VULN_ACTIONS.search(searchQuery), `Search: "${searchQuery}"`);
+
+    setTimeout(() => {
+      setIsSearching(false);
+      if (result.isAttack) {
+        // Simulate a "broken" response from a vulnerable server
+        addToast(`Server error: Unexpected SQL syntax near '${searchQuery.slice(0, 30)}'`, 'error');
+        setSearchResults([]);
+      } else {
+        const filtered = PRODUCTS.filter(p =>
+          p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          p.category.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+        setSearchResults(filtered);
+        addToast(`Found ${filtered.length} result(s) for "${searchQuery}"`, 'success');
+      }
+    }, 800);
   };
 
-  const handleComment = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (commentText.trim()) {
-      simulateAttack(VULN_ACTIONS.comment(commentText), `Comment: "${commentText}"`);
-      setCommentText('');
-    }
-  };
-
+  // ========== LOGIN ==========
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (loginUser.trim()) {
-      simulateAttack(VULN_ACTIONS.login(loginUser), `Login attempt: "${loginUser}"`);
+    if (!loginUser.trim()) return;
+
+    setLoginStatus('loading');
+    setLoginMessage('');
+    const result = simulateAttack(VULN_ACTIONS.login(loginUser), `Login: "${loginUser}"`);
+
+    setTimeout(() => {
+      if (result.isAttack) {
+        setLoginStatus('error');
+        setLoginMessage(`⚠️ Database error: You have an error in your SQL syntax; check the manual near '${loginUser.slice(0, 20)}' at line 1`);
+        addToast('Login failed — suspicious input detected', 'warning');
+      } else if (loginUser === 'admin' && loginPass === 'password') {
+        setLoginStatus('success');
+        setLoginMessage('✅ Welcome back, admin!');
+        addToast('Successfully signed in!', 'success');
+      } else {
+        setLoginStatus('error');
+        setLoginMessage('Invalid username or password.');
+        addToast('Login failed — invalid credentials', 'error');
+      }
+    }, 1200);
+  };
+
+  // ========== COMMENT ==========
+  const handleComment = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!commentText.trim()) return;
+
+    setIsCommenting(true);
+    const result = simulateAttack(VULN_ACTIONS.comment(commentText), `Comment: "${commentText}"`);
+
+    setTimeout(() => {
+      setIsCommenting(false);
+      if (result.isAttack) {
+        addToast('Comment posted! (⚠️ Unescaped HTML accepted by server)', 'warning');
+      } else {
+        addToast('Comment posted successfully!', 'success');
+      }
+      setPostedComments(prev => [{
+        id: Date.now(),
+        text: commentText,
+        time: new Date().toLocaleTimeString(),
+        author: 'Anonymous User'
+      }, ...prev]);
+      setCommentText('');
+    }, 600);
+  };
+
+  // ========== FETCH URL ==========
+  const handleFetchUrl = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fetchUrl.trim()) return;
+
+    setIsFetching(true);
+    setFetchResult(null);
+    const result = simulateAttack(VULN_ACTIONS.fetch(fetchUrl), `Fetch: "${fetchUrl}"`);
+
+    setTimeout(() => {
+      setIsFetching(false);
+      if (result.isAttack) {
+        setFetchResult(`ERROR: Connection to internal resource blocked.\nAttempted SSRF to: ${fetchUrl}\nResponse: 403 Forbidden — internal metadata endpoint detected.`);
+        addToast('Fetch blocked — internal resource access attempt', 'error');
+      } else {
+        setFetchResult(`200 OK — Successfully fetched preview from ${fetchUrl}\n\n<html><head><title>Product Page</title></head>...</html>`);
+        addToast('URL fetched successfully', 'success');
+      }
+      setFetchUrl('');
+    }, 1000);
+  };
+
+  // ========== FILE DOWNLOAD ==========
+  const handleFileDownload = (file: string) => {
+    setDownloadingFile(file);
+    const result = simulateAttack(VULN_ACTIONS.file(file), `Download: "${file}"`);
+
+    setTimeout(() => {
+      setDownloadingFile(null);
+      if (result.isAttack) {
+        addToast(`Access denied: "${file}" — path traversal detected`, 'error');
+      } else {
+        addToast(`Downloaded "${file}" successfully`, 'success');
+      }
+    }, 800);
+  };
+
+  // ========== PRODUCT CLICK ==========
+  const handleProductClick = (product: typeof PRODUCTS[0]) => {
+    simulateAttack(VULN_ACTIONS.product(String(product.id)), `View product #${product.id}`);
+    setSelectedProduct(product);
+  };
+
+  // ========== REDIRECT ==========
+  const handleRedirect = (label: string, url: string) => {
+    const result = simulateAttack(VULN_ACTIONS.redirect(url), `Redirect: "${url}"`);
+    if (result.isAttack) {
+      addToast(`Redirect blocked — suspicious URL: ${url}`, 'warning');
+    } else {
+      addToast(`Redirecting to ${label}...`, 'info');
     }
   };
 
-  const handleFetchUrl = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (fetchUrl.trim()) {
-      simulateAttack(VULN_ACTIONS.fetch(fetchUrl), `Fetch URL: "${fetchUrl}"`);
-      setFetchUrl('');
-    }
+  // ========== ADD TO CART ==========
+  const handleAddToCart = (e: React.MouseEvent, productName: string) => {
+    e.stopPropagation();
+    setCartCount(prev => prev + 1);
+    addToast(`"${productName}" added to cart!`, 'success');
   };
 
   return (
     <div className="min-h-screen" style={{ background: '#f8fafc', color: '#0f172a' }}>
 
-      {/* Main Website Header */}
+      {/* Toast Notifications */}
+      <div className="fixed top-4 right-4 z-50 space-y-2 max-w-sm">
+        {toasts.map(toast => (
+          <div
+            key={toast.id}
+            className={cn(
+              "flex items-start gap-2 p-3 rounded-lg shadow-lg border text-sm animate-in slide-in-from-right-5 fade-in duration-300",
+              toast.type === 'success' && 'bg-green-50 border-green-200 text-green-800',
+              toast.type === 'error' && 'bg-red-50 border-red-200 text-red-800',
+              toast.type === 'warning' && 'bg-amber-50 border-amber-200 text-amber-800',
+              toast.type === 'info' && 'bg-blue-50 border-blue-200 text-blue-800',
+            )}
+          >
+            {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-500" />}
+            {toast.type === 'error' && <XCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-red-500" />}
+            {toast.type === 'warning' && <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0 text-amber-500" />}
+            {toast.type === 'info' && <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0 text-blue-500" />}
+            <span className="flex-1 text-xs">{toast.message}</span>
+            <button onClick={() => removeToast(toast.id)} className="flex-shrink-0 opacity-50 hover:opacity-100">
+              <X className="w-3 h-3" />
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {/* Product Detail Modal */}
+      {selectedProduct && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40" onClick={() => setSelectedProduct(null)}>
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6" onClick={e => e.stopPropagation()}>
+            <div className="flex justify-between items-start mb-4">
+              <span className="text-5xl">{selectedProduct.image}</span>
+              <button onClick={() => setSelectedProduct(null)} className="p-1 rounded-lg hover:bg-gray-100">
+                <X className="w-5 h-5 text-gray-400" />
+              </button>
+            </div>
+            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full" style={{ background: '#f1f5f9', color: '#64748b' }}>{selectedProduct.category}</span>
+            <h3 className="text-lg font-bold mt-2" style={{ color: '#0f172a' }}>{selectedProduct.name}</h3>
+            <p className="text-sm mt-1" style={{ color: '#64748b' }}>{selectedProduct.desc}</p>
+            <div className="flex items-center gap-2 mt-3">
+              <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+              <span className="text-sm font-medium">{selectedProduct.rating}</span>
+              <span className="text-xs" style={{ color: '#94a3b8' }}>({selectedProduct.reviews.toLocaleString()} reviews)</span>
+            </div>
+            <div className="flex items-center justify-between mt-5 pt-4 border-t" style={{ borderColor: '#e2e8f0' }}>
+              <span className="text-2xl font-bold" style={{ color: '#0f172a' }}>${selectedProduct.price}</span>
+              <button
+                onClick={(e) => { handleAddToCart(e, selectedProduct.name); setSelectedProduct(null); }}
+                className="px-5 py-2.5 rounded-lg text-sm font-medium text-white transition-transform hover:scale-105"
+                style={{ background: '#6366f1' }}
+              >
+                Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Header */}
       <header style={{ background: '#1e293b' }} className="text-white">
         <div className="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
           <div className="flex items-center gap-6">
             <h1 className="text-lg font-bold tracking-tight">🛒 TechShop</h1>
             <nav className="hidden md:flex items-center gap-4 text-sm">
-              <button onClick={() => setActiveTab('shop')} className={cn("transition-colors", activeTab === 'shop' ? 'text-white' : 'text-white/60 hover:text-white')}>Shop</button>
+              <button onClick={() => { setActiveTab('shop'); setSearchResults(null); }} className={cn("transition-colors", activeTab === 'shop' ? 'text-white' : 'text-white/60 hover:text-white')}>Shop</button>
               <button onClick={() => setActiveTab('blog')} className={cn("transition-colors", activeTab === 'blog' ? 'text-white' : 'text-white/60 hover:text-white')}>Blog</button>
               <button onClick={() => setActiveTab('login')} className={cn("transition-colors", activeTab === 'login' ? 'text-white' : 'text-white/60 hover:text-white')}>Account</button>
             </nav>
           </div>
-          {/* Search Bar — VULNERABLE */}
           <form onSubmit={handleSearch} className="flex items-center gap-2 bg-white/10 rounded-lg px-3 py-1.5 w-64">
-            <Search className="w-4 h-4 text-white/50" />
+            {isSearching ? <Loader2 className="w-4 h-4 text-white/50 animate-spin" /> : <Search className="w-4 h-4 text-white/50" />}
             <input
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
@@ -117,7 +314,7 @@ export default function TestSitePage() {
           <div className="flex items-center gap-3">
             <button className="relative">
               <ShoppingCart className="w-5 h-5 text-white/80" />
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center" style={{ background: '#ef4444' }}>3</span>
+              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center" style={{ background: '#ef4444' }}>{cartCount}</span>
             </button>
             <button><User className="w-5 h-5 text-white/80" /></button>
           </div>
@@ -126,69 +323,85 @@ export default function TestSitePage() {
 
       {/* Content */}
       <main className="max-w-6xl mx-auto px-6 py-8">
+
+        {/* ============= SHOP TAB ============= */}
         {activeTab === 'shop' && (
           <div className="space-y-8">
-            {/* Hero Banner */}
-            <div className="rounded-2xl p-8 text-white relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7)' }}>
-              <h2 className="text-3xl font-bold">Spring Sale 🌸</h2>
-              <p className="text-white/80 mt-2 text-sm max-w-md">Up to 40% off on all electronics. Free shipping on orders over $100.</p>
-              <button className="mt-4 px-5 py-2 rounded-lg text-sm font-medium transition-transform hover:scale-105" style={{ background: 'white', color: '#6366f1' }}>
-                Shop Now <ArrowRight className="w-4 h-4 inline ml-1" />
-              </button>
-            </div>
 
-            {/* Products Grid */}
-            <div>
-              <h3 className="text-lg font-bold mb-4" style={{ color: '#0f172a' }}>Featured Products</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {PRODUCTS.map(product => (
-                  <div
-                    key={product.id}
-                    className="rounded-xl border p-5 hover:shadow-lg transition-shadow cursor-pointer"
-                    style={{ background: 'white', borderColor: '#e2e8f0' }}
-                    onClick={() => simulateAttack(VULN_ACTIONS.product(String(product.id)), `View product #${product.id}`)}
-                  >
-                    <div className="text-4xl mb-3">{product.image}</div>
-                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full" style={{ background: '#f1f5f9', color: '#64748b' }}>{product.category}</span>
-                    <h4 className="font-semibold mt-2 text-sm" style={{ color: '#0f172a' }}>{product.name}</h4>
-                    <div className="flex items-center gap-2 mt-2">
-                      <div className="flex items-center gap-0.5">
-                        <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
-                        <span className="text-xs font-medium" style={{ color: '#0f172a' }}>{product.rating}</span>
-                      </div>
-                      <span className="text-xs" style={{ color: '#94a3b8' }}>({product.reviews.toLocaleString()})</span>
-                    </div>
-                    <div className="flex items-center justify-between mt-3">
-                      <span className="text-lg font-bold" style={{ color: '#0f172a' }}>${product.price}</span>
-                      <button className="px-3 py-1.5 rounded-lg text-xs font-medium text-white transition-colors" style={{ background: '#6366f1' }}>
-                        Add to Cart
-                      </button>
-                    </div>
+            {/* Search Results (shown when a search was performed) */}
+            {searchResults !== null ? (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-bold" style={{ color: '#0f172a' }}>
+                    Search Results for "{searchQuery}"
+                  </h3>
+                  <button onClick={() => { setSearchResults(null); setSearchQuery(''); }} className="text-xs font-medium px-3 py-1.5 rounded-lg border hover:shadow-sm" style={{ borderColor: '#e2e8f0', color: '#6366f1' }}>
+                    ← Back to Shop
+                  </button>
+                </div>
+                {searchResults.length === 0 ? (
+                  <div className="rounded-xl border p-12 text-center" style={{ background: 'white', borderColor: '#e2e8f0' }}>
+                    <Search className="w-10 h-10 mx-auto mb-3" style={{ color: '#cbd5e1' }} />
+                    <p className="text-sm font-medium" style={{ color: '#64748b' }}>No products found</p>
+                    <p className="text-xs mt-1" style={{ color: '#94a3b8' }}>Try a different search term</p>
                   </div>
-                ))}
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {searchResults.map(product => (
+                      <ProductCard key={product.id} product={product} onClick={handleProductClick} onAddToCart={handleAddToCart} />
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
+            ) : (
+              <>
+                {/* Hero Banner */}
+                <div className="rounded-2xl p-8 text-white relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7)' }}>
+                  <h2 className="text-3xl font-bold">Spring Sale 🌸</h2>
+                  <p className="text-white/80 mt-2 text-sm max-w-md">Up to 40% off on all electronics. Free shipping on orders over $100.</p>
+                  <button className="mt-4 px-5 py-2 rounded-lg text-sm font-medium transition-transform hover:scale-105" style={{ background: 'white', color: '#6366f1' }}>
+                    Shop Now <ArrowRight className="w-4 h-4 inline ml-1" />
+                  </button>
+                </div>
 
-            {/* URL Fetcher — VULNERABLE TO SSRF */}
-            <div className="rounded-xl border p-6" style={{ background: 'white', borderColor: '#e2e8f0' }}>
-              <h3 className="text-sm font-bold mb-1" style={{ color: '#0f172a' }}>🔗 Product Preview from URL</h3>
-              <p className="text-xs mb-3" style={{ color: '#94a3b8' }}>Paste a product URL to preview it (vulnerable to SSRF)</p>
-              <form onSubmit={handleFetchUrl} className="flex gap-2">
-                <input
-                  value={fetchUrl}
-                  onChange={e => setFetchUrl(e.target.value)}
-                  placeholder="https://example.com/product..."
-                  className="flex-1 px-3 py-2 rounded-lg border text-sm outline-none focus:ring-2"
-                  style={{ borderColor: '#e2e8f0', background: '#f8fafc' }}
-                />
-                <button type="submit" className="px-4 py-2 rounded-lg text-xs font-medium text-white" style={{ background: '#6366f1' }}>
-                  Fetch
-                </button>
-              </form>
-            </div>
+                {/* Products Grid */}
+                <div>
+                  <h3 className="text-lg font-bold mb-4" style={{ color: '#0f172a' }}>Featured Products</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {PRODUCTS.map(product => (
+                      <ProductCard key={product.id} product={product} onClick={handleProductClick} onAddToCart={handleAddToCart} />
+                    ))}
+                  </div>
+                </div>
+
+                {/* URL Fetcher */}
+                <div className="rounded-xl border p-6" style={{ background: 'white', borderColor: '#e2e8f0' }}>
+                  <h3 className="text-sm font-bold mb-1" style={{ color: '#0f172a' }}>🔗 Product Preview from URL</h3>
+                  <p className="text-xs mb-3" style={{ color: '#94a3b8' }}>Paste a product URL to preview it</p>
+                  <form onSubmit={handleFetchUrl} className="flex gap-2">
+                    <input
+                      value={fetchUrl}
+                      onChange={e => setFetchUrl(e.target.value)}
+                      placeholder="https://example.com/product..."
+                      className="flex-1 px-3 py-2 rounded-lg border text-sm outline-none focus:ring-2"
+                      style={{ borderColor: '#e2e8f0', background: '#f8fafc' }}
+                    />
+                    <button type="submit" disabled={isFetching} className="px-4 py-2 rounded-lg text-xs font-medium text-white flex items-center gap-2 disabled:opacity-60" style={{ background: '#6366f1' }}>
+                      {isFetching ? <><Loader2 className="w-3 h-3 animate-spin" /> Fetching...</> : 'Fetch'}
+                    </button>
+                  </form>
+                  {fetchResult && (
+                    <pre className="mt-3 p-3 rounded-lg text-xs font-mono whitespace-pre-wrap overflow-auto max-h-40" style={{ background: '#1e293b', color: '#94a3b8' }}>
+                      {fetchResult}
+                    </pre>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         )}
 
+        {/* ============= BLOG TAB ============= */}
         {activeTab === 'blog' && (
           <div className="space-y-8">
             <h3 className="text-lg font-bold" style={{ color: '#0f172a' }}>Latest Posts</h3>
@@ -198,7 +411,10 @@ export default function TestSitePage() {
                   key={post.id}
                   className="rounded-xl border p-5 hover:shadow-md transition-shadow cursor-pointer"
                   style={{ background: 'white', borderColor: '#e2e8f0' }}
-                  onClick={() => simulateAttack(VULN_ACTIONS.page(`post-${post.id}.php`), `View post: "${post.title}"`)}
+                  onClick={() => {
+                    simulateAttack(VULN_ACTIONS.page(`post-${post.id}.php`), `View post: "${post.title}"`);
+                    addToast(`Loading article: "${post.title}"`, 'info');
+                  }}
                 >
                   <div className="flex justify-between items-start">
                     <div>
@@ -215,37 +431,54 @@ export default function TestSitePage() {
               ))}
             </div>
 
-            {/* Comments — VULNERABLE TO XSS */}
+            {/* Comments */}
             <div className="rounded-xl border p-6" style={{ background: 'white', borderColor: '#e2e8f0' }}>
               <h3 className="text-sm font-bold mb-3" style={{ color: '#0f172a' }}>💬 Leave a Comment</h3>
               <form onSubmit={handleComment} className="space-y-3">
                 <textarea
                   value={commentText}
                   onChange={e => setCommentText(e.target.value)}
-                  placeholder="Write your comment... (try injecting <script> tags)"
+                  placeholder="Write your comment..."
                   rows={3}
                   className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:ring-2 resize-none"
                   style={{ borderColor: '#e2e8f0', background: '#f8fafc' }}
                 />
-                <button type="submit" className="px-4 py-2 rounded-lg text-xs font-medium text-white" style={{ background: '#6366f1' }}>
-                  Post Comment
+                <button type="submit" disabled={isCommenting} className="px-4 py-2 rounded-lg text-xs font-medium text-white flex items-center gap-2 disabled:opacity-60" style={{ background: '#6366f1' }}>
+                  {isCommenting ? <><Loader2 className="w-3 h-3 animate-spin" /> Posting...</> : 'Post Comment'}
                 </button>
               </form>
+
+              {/* Posted comments */}
+              {postedComments.length > 0 && (
+                <div className="mt-4 pt-4 border-t space-y-3" style={{ borderColor: '#e2e8f0' }}>
+                  {postedComments.map(c => (
+                    <div key={c.id} className="p-3 rounded-lg" style={{ background: '#f8fafc' }}>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-medium" style={{ color: '#374151' }}>{c.author}</span>
+                        <span className="text-[10px]" style={{ color: '#94a3b8' }}>{c.time}</span>
+                      </div>
+                      <p className="text-xs mt-1" style={{ color: '#64748b' }}>{c.text}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* File download — VULNERABLE TO DIRECTORY TRAVERSAL */}
+            {/* File download */}
             <div className="rounded-xl border p-6" style={{ background: 'white', borderColor: '#e2e8f0' }}>
               <h3 className="text-sm font-bold mb-1" style={{ color: '#0f172a' }}>📁 Download Resources</h3>
-              <p className="text-xs mb-3" style={{ color: '#94a3b8' }}>Free downloadable guides (vulnerable to path traversal)</p>
+              <p className="text-xs mb-3" style={{ color: '#94a3b8' }}>Free downloadable guides</p>
               <div className="flex gap-2 flex-wrap">
                 {['guide.pdf', '../../../etc/passwd', '../../config/database.yml'].map(file => (
                   <button
                     key={file}
-                    onClick={() => simulateAttack(VULN_ACTIONS.file(file), `Download: "${file}"`)}
-                    className="px-3 py-1.5 rounded-lg text-xs border hover:shadow-sm transition-shadow font-mono"
+                    disabled={downloadingFile === file}
+                    onClick={() => handleFileDownload(file)}
+                    className="px-3 py-1.5 rounded-lg text-xs border hover:shadow-sm transition-shadow font-mono flex items-center gap-1.5 disabled:opacity-60"
                     style={{ borderColor: '#e2e8f0', background: '#f8fafc', color: '#0f172a' }}
                   >
-                    📄 {file}
+                    {downloadingFile === file ? <Loader2 className="w-3 h-3 animate-spin" /> : '📄'}
+                    {file}
                   </button>
                 ))}
               </div>
@@ -253,19 +486,19 @@ export default function TestSitePage() {
           </div>
         )}
 
+        {/* ============= LOGIN TAB ============= */}
         {activeTab === 'login' && (
           <div className="max-w-sm mx-auto space-y-6">
-            {/* Login Form — VULNERABLE TO SQL INJECTION */}
             <div className="rounded-xl border p-6" style={{ background: 'white', borderColor: '#e2e8f0' }}>
               <h3 className="text-lg font-bold mb-1" style={{ color: '#0f172a' }}>Welcome Back</h3>
-              <p className="text-xs mb-5" style={{ color: '#94a3b8' }}>Sign in to your account (vulnerable to SQL/LDAP injection)</p>
+              <p className="text-xs mb-5" style={{ color: '#94a3b8' }}>Sign in to your TechShop account</p>
               <form onSubmit={handleLogin} className="space-y-3">
                 <div>
                   <label className="text-xs font-medium mb-1 block" style={{ color: '#374151' }}>Username</label>
                   <input
                     value={loginUser}
-                    onChange={e => setLoginUser(e.target.value)}
-                    placeholder="admin' OR '1'='1"
+                    onChange={e => { setLoginUser(e.target.value); setLoginStatus('idle'); setLoginMessage(''); }}
+                    placeholder="Enter username"
                     className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:ring-2"
                     style={{ borderColor: '#e2e8f0', background: '#f8fafc' }}
                   />
@@ -275,31 +508,48 @@ export default function TestSitePage() {
                   <input
                     type="password"
                     value={loginPass}
-                    onChange={e => setLoginPass(e.target.value)}
-                    placeholder="password"
+                    onChange={e => { setLoginPass(e.target.value); setLoginStatus('idle'); setLoginMessage(''); }}
+                    placeholder="Enter password"
                     className="w-full px-3 py-2 rounded-lg border text-sm outline-none focus:ring-2"
                     style={{ borderColor: '#e2e8f0', background: '#f8fafc' }}
                   />
                 </div>
-                <button type="submit" className="w-full py-2.5 rounded-lg text-sm font-medium text-white" style={{ background: '#6366f1' }}>
-                  Sign In
+                <button
+                  type="submit"
+                  disabled={loginStatus === 'loading'}
+                  className="w-full py-2.5 rounded-lg text-sm font-medium text-white flex items-center justify-center gap-2 disabled:opacity-60"
+                  style={{ background: '#6366f1' }}
+                >
+                  {loginStatus === 'loading' ? <><Loader2 className="w-4 h-4 animate-spin" /> Signing in...</> : 'Sign In'}
                 </button>
               </form>
+
+              {/* Login response */}
+              {loginMessage && (
+                <div className={cn(
+                  "mt-4 p-3 rounded-lg text-xs",
+                  loginStatus === 'success' ? 'bg-green-50 text-green-700 border border-green-200' :
+                  loginStatus === 'error' ? 'bg-red-50 text-red-700 border border-red-200' :
+                  'bg-gray-50 text-gray-700'
+                )}>
+                  {loginMessage}
+                </div>
+              )}
             </div>
 
-            {/* Redirect Test — VULNERABLE TO OPEN REDIRECT */}
+            {/* Redirect links */}
             <div className="rounded-xl border p-6" style={{ background: 'white', borderColor: '#e2e8f0' }}>
               <h3 className="text-sm font-bold mb-1" style={{ color: '#0f172a' }}>🔗 Quick Links</h3>
-              <p className="text-xs mb-3" style={{ color: '#94a3b8' }}>External links (vulnerable to open redirect)</p>
+              <p className="text-xs mb-3" style={{ color: '#94a3b8' }}>Useful external links</p>
               <div className="space-y-2">
                 {[
                   { label: 'Partner Site', url: '//evil.com' },
                   { label: 'Help Center', url: 'https://help.example.com' },
-                  { label: 'Phishing Link', url: '//phishing-site.com/login' },
+                  { label: 'Affiliate Portal', url: '//phishing-site.com/login' },
                 ].map(link => (
                   <button
                     key={link.label}
-                    onClick={() => simulateAttack(VULN_ACTIONS.redirect(link.url), `Redirect: "${link.url}"`)}
+                    onClick={() => handleRedirect(link.label, link.url)}
                     className="w-full text-left px-3 py-2 rounded-lg border text-xs hover:shadow-sm transition-shadow flex items-center justify-between"
                     style={{ borderColor: '#e2e8f0', background: '#f8fafc', color: '#0f172a' }}
                   >
@@ -318,22 +568,56 @@ export default function TestSitePage() {
         <div className="max-w-6xl mx-auto px-6 py-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
           <div>
             <h4 className="text-white font-bold text-sm mb-3">🛒 TechShop</h4>
-            <p>Your one-stop shop for premium tech gadgets and accessories. This is a simulated vulnerable website for security testing.</p>
+            <p>Your one-stop shop for premium tech gadgets and accessories.</p>
           </div>
           <div>
             <h4 className="text-white font-bold text-sm mb-3">Contact</h4>
             <div className="space-y-2">
               <p className="flex items-center gap-2"><Mail className="w-3 h-3" /> support@techshop.test</p>
               <p className="flex items-center gap-2"><Phone className="w-3 h-3" /> +1 (555) 123-4567</p>
-              <p className="flex items-center gap-2"><MapPin className="w-3 h-3" /> 123 Test Street, Demo City</p>
+              <p className="flex items-center gap-2"><MapPin className="w-3 h-3" /> 123 Tech Street, Silicon Valley</p>
             </div>
           </div>
           <div>
-            <h4 className="text-white font-bold text-sm mb-3">⚠️ Security Notice</h4>
-            <p>This website is intentionally vulnerable for testing Sentinel's attack detection. All interactions are monitored.</p>
+            <h4 className="text-white font-bold text-sm mb-3">About</h4>
+            <p>Founded in 2024. We ship worldwide with 30-day returns on all orders.</p>
           </div>
         </div>
       </footer>
+    </div>
+  );
+}
+
+// ========== PRODUCT CARD COMPONENT ==========
+function ProductCard({ product, onClick, onAddToCart }: {
+  product: typeof PRODUCTS[0];
+  onClick: (p: typeof PRODUCTS[0]) => void;
+  onAddToCart: (e: React.MouseEvent, name: string) => void;
+}) {
+  return (
+    <div
+      className="rounded-xl border p-5 hover:shadow-lg transition-shadow cursor-pointer"
+      style={{ background: 'white', borderColor: '#e2e8f0' }}
+      onClick={() => onClick(product)}
+    >
+      <div className="text-4xl mb-3">{product.image}</div>
+      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full" style={{ background: '#f1f5f9', color: '#64748b' }}>{product.category}</span>
+      <h4 className="font-semibold mt-2 text-sm" style={{ color: '#0f172a' }}>{product.name}</h4>
+      <div className="flex items-center gap-2 mt-2">
+        <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
+        <span className="text-xs font-medium" style={{ color: '#0f172a' }}>{product.rating}</span>
+        <span className="text-xs" style={{ color: '#94a3b8' }}>({product.reviews.toLocaleString()})</span>
+      </div>
+      <div className="flex items-center justify-between mt-3">
+        <span className="text-lg font-bold" style={{ color: '#0f172a' }}>${product.price}</span>
+        <button
+          onClick={(e) => onAddToCart(e, product.name)}
+          className="px-3 py-1.5 rounded-lg text-xs font-medium text-white transition-colors hover:opacity-90"
+          style={{ background: '#6366f1' }}
+        >
+          Add to Cart
+        </button>
+      </div>
     </div>
   );
 }
