@@ -11,6 +11,8 @@ import { cn } from '@/lib/utils';
 
 const navItems = [
   { path: '/', icon: Shield, label: 'Dashboard' },
+  { path: '/analytics', icon: BarChart3, label: 'Analytics' },
+  { path: '/threat-intel', icon: Brain, label: 'Threat Intel' },
   { path: '/attacks', icon: AlertTriangle, label: 'Attack Logs' },
   { path: '/analyze', icon: Search, label: 'URL Analyzer' },
   { path: '/vulnerable', icon: Bug, label: 'Vuln Endpoints' },

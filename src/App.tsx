@@ -25,6 +25,8 @@ function AppRoutes() {
     <>
       <Routes>
         <Route path="/" element={<Index />} />
+        <Route path="/analytics" element={<AnalyticsPage />} />
+        <Route path="/threat-intel" element={<ThreatIntelPage />} />
         <Route path="/attacks" element={<AttacksPage />} />
         <Route path="/analyze" element={<AnalyzePage />} />
         <Route path="/vulnerable" element={<VulnerablePage />} />
