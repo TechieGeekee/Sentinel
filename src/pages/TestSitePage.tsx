@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useSecurityContext } from '@/contexts/SecurityContext';
-import { Link } from 'react-router-dom';
 import {
   Search, ShoppingCart, User, Menu, Star, Heart, MessageSquare,
-  ChevronRight, Mail, MapPin, Phone, ArrowRight
+  ChevronRight, Mail, MapPin, Phone, ArrowRight, ExternalLink
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
