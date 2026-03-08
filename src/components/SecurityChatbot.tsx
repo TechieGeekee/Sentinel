@@ -131,7 +131,7 @@ export function SecurityChatbot() {
         const alertMsg: ChatMessage = {
           id: `alert-${Date.now()}`,
           role: 'assistant',
-          content: `🚨 **Real-time Alert!** New ${newAttack.severity} attack detected!\n\n- **Type:** ${newAttack.attackType}\n- **Source:** \`${newAttack.sourceIP}\`\n- **Status:** ${newAttack.blocked ? '✅ Blocked' : '⚠️ Not blocked'}\n\nRecommendation: Review the attack logs and consider adding \`${newAttack.sourceIP}\` to your block list.`,
+          content: `🚨 **Real-time Alert!** New ${newAttack.severity} attack detected!\n\n- **Type:** ${newAttack.attackType}\n- **Source:** \`${newAttack.sourceIP}\`\n- **Status:** ⚠️ Detected\n\nRecommendation: Review the attack logs for prevention guidance.`,
           timestamp: new Date(),
         };
         setMessages(prev => [...prev, alertMsg]);
