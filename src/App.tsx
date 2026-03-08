@@ -9,6 +9,8 @@ import { SecurityChatbot } from "@/components/SecurityChatbot";
 import Index from "./pages/Index";
 import AttacksPage from "./pages/AttacksPage";
 import AnalyzePage from "./pages/AnalyzePage";
+import AnalyticsPage from "./pages/AnalyticsPage";
+import ThreatIntelPage from "./pages/ThreatIntelPage";
 import VulnerablePage from "./pages/VulnerablePage";
 import TestSitePage from "./pages/TestSitePage";
 import NotFound from "./pages/NotFound";
