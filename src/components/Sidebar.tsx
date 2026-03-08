@@ -1,11 +1,12 @@
 import {
   Shield, Activity, AlertTriangle, Eye, EyeOff, Download, Trash2,
-  Search, Bug, Globe, Sun, Moon
+  Search, Bug, Globe, Sun, Moon, FileText
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import sentinelLogo from '@/assets/sentinel-logo.png';
 import { useSecurityContext } from '@/contexts/SecurityContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import AttackGuidePDF from '@/components/AttackGuide';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -20,6 +21,7 @@ export function Sidebar() {
   const location = useLocation();
   const { isMonitoring, toggleMonitoring, stats, exportLogs, clearLogs } = useSecurityContext();
   const { theme, toggleTheme } = useTheme();
+  const { generatePDF } = AttackGuidePDF();
 
   return (
     <aside className="w-[260px] bg-card border-r border-border flex flex-col h-screen sticky top-0">
@@ -105,26 +107,34 @@ export function Sidebar() {
       </div>
 
       {/* Actions */}
-      <div className="p-3 border-t border-border flex items-center gap-2">
+      <div className="p-3 border-t border-border space-y-2">
         <button
-          onClick={() => exportLogs('json')}
-          className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-mono rounded-lg bg-muted hover:bg-muted/80 transition-colors text-foreground"
+          onClick={generatePDF}
+          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-mono rounded-lg bg-primary/10 hover:bg-primary/20 transition-colors text-primary"
         >
-          <Download className="w-3 h-3" /> Export
+          <FileText className="w-3 h-3" /> Attack Testing Guide (PDF)
         </button>
-        <button
-          onClick={clearLogs}
-          className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-mono rounded-lg bg-destructive/10 hover:bg-destructive/20 transition-colors text-destructive"
-        >
-          <Trash2 className="w-3 h-3" />
-        </button>
-        <button
-          onClick={toggleTheme}
-          className="flex items-center justify-center px-3 py-2 text-xs rounded-lg bg-muted hover:bg-muted/80 transition-colors text-foreground"
-          title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-        >
-          {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => exportLogs('json')}
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-mono rounded-lg bg-muted hover:bg-muted/80 transition-colors text-foreground"
+          >
+            <Download className="w-3 h-3" /> Export
+          </button>
+          <button
+            onClick={clearLogs}
+            className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-mono rounded-lg bg-destructive/10 hover:bg-destructive/20 transition-colors text-destructive"
+          >
+            <Trash2 className="w-3 h-3" />
+          </button>
+          <button
+            onClick={toggleTheme}
+            className="flex items-center justify-center px-3 py-2 text-xs rounded-lg bg-muted hover:bg-muted/80 transition-colors text-foreground"
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          >
+            {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+          </button>
+        </div>
       </div>
     </aside>
   );
