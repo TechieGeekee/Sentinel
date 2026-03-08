@@ -1,6 +1,6 @@
 import {
   Shield, Activity, AlertTriangle, Eye, EyeOff, Download, Trash2,
-  Search, Bug, Globe, Sun, Moon, FileText
+  Search, Bug, Globe, Sun, Moon, FileText, BarChart3, Brain
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import sentinelLogo from '@/assets/sentinel-logo.png';
@@ -11,6 +11,8 @@ import { cn } from '@/lib/utils';
 
 const navItems = [
   { path: '/', icon: Shield, label: 'Dashboard' },
+  { path: '/analytics', icon: BarChart3, label: 'Analytics' },
+  { path: '/threat-intel', icon: Brain, label: 'Threat Intel' },
   { path: '/attacks', icon: AlertTriangle, label: 'Attack Logs' },
   { path: '/analyze', icon: Search, label: 'URL Analyzer' },
   { path: '/vulnerable', icon: Bug, label: 'Vuln Endpoints' },

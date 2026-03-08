@@ -4,13 +4,17 @@ import { AttackDistributionChart, SeverityChart, TimelineChart, AttackLegend } f
 import { AttackLogTable } from '@/components/AttackLogTable';
 import { LiveFeed } from '@/components/LiveFeed';
 import { TopAttackers } from '@/components/TopAttackers';
+import { RiskGauge } from '@/components/RiskGauge';
+import { useNotifications } from '@/hooks/useNotifications';
 import { Link } from 'react-router-dom';
 import { useSecurityContext } from '@/contexts/SecurityContext';
-import { ShieldCheck, ShieldOff, Zap, ArrowRight } from 'lucide-react';
+import { ShieldCheck, ShieldOff, Zap, ArrowRight, BarChart3, Brain } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const Index = () => {
   const { isMonitoring, toggleMonitoring, stats } = useSecurityContext();
+  // Initialize notification system
+  useNotifications();
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -77,8 +81,8 @@ const Index = () => {
           <TimelineChart />
         </div>
 
-        {/* Charts + Live Feed */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Charts + Risk Gauge + Live Feed */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="stat-card">
             <h3 className="text-sm font-semibold text-foreground mb-4">Attack Distribution</h3>
             <AttackDistributionChart />
@@ -89,6 +93,18 @@ const Index = () => {
           <div className="stat-card">
             <h3 className="text-sm font-semibold text-foreground mb-4">Severity Breakdown</h3>
             <SeverityChart />
+          </div>
+          <div className="stat-card flex flex-col items-center justify-between">
+            <h3 className="text-sm font-semibold text-foreground mb-2 self-start">Risk Score</h3>
+            <RiskGauge />
+            <div className="flex gap-2 mt-3 w-full">
+              <Link to="/analytics" className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-[10px] font-mono rounded-lg bg-primary/10 hover:bg-primary/20 text-primary transition-colors">
+                <BarChart3 className="w-3 h-3" /> Analytics
+              </Link>
+              <Link to="/threat-intel" className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-[10px] font-mono rounded-lg bg-primary/10 hover:bg-primary/20 text-primary transition-colors">
+                <Brain className="w-3 h-3" /> Threat Intel
+              </Link>
+            </div>
           </div>
           <div className="stat-card">
             <LiveFeed />

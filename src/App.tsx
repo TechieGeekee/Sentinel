@@ -9,6 +9,8 @@ import { SecurityChatbot } from "@/components/SecurityChatbot";
 import Index from "./pages/Index";
 import AttacksPage from "./pages/AttacksPage";
 import AnalyzePage from "./pages/AnalyzePage";
+import AnalyticsPage from "./pages/AnalyticsPage";
+import ThreatIntelPage from "./pages/ThreatIntelPage";
 import VulnerablePage from "./pages/VulnerablePage";
 import TestSitePage from "./pages/TestSitePage";
 import NotFound from "./pages/NotFound";
@@ -23,6 +25,8 @@ function AppRoutes() {
     <>
       <Routes>
         <Route path="/" element={<Index />} />
+        <Route path="/analytics" element={<AnalyticsPage />} />
+        <Route path="/threat-intel" element={<ThreatIntelPage />} />
         <Route path="/attacks" element={<AttacksPage />} />
         <Route path="/analyze" element={<AnalyzePage />} />
         <Route path="/vulnerable" element={<VulnerablePage />} />
