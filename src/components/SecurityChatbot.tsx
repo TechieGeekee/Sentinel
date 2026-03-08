@@ -158,7 +158,7 @@ export function SecurityChatbot() {
     const contextMsg = {
       role: 'user' as const,
       content: `[CONTEXT — current Sentinel dashboard stats, do not repeat this verbatim, use it to inform your answers if relevant:
-Threat Level: ${stats.threatLevel}, Total Attacks: ${stats.totalAttacks}, Blocked: ${stats.blockedAttacks}, Top attack types: ${JSON.stringify(stats.attacksByType)}, Top IPs: ${stats.topSourceIPs?.slice(0, 3).map((ip: any) => ip.ip).join(', ') || 'none'}]
+Threat Level: ${stats.threatLevel}, Total Attacks: ${stats.totalAttacks}, Detected: ${stats.totalAttacks}, Top attack types: ${JSON.stringify(stats.attacksByType)}, Top IPs: ${stats.topSourceIPs?.slice(0, 3).map((ip: any) => ip.ip).join(', ') || 'none'}]
 
 ${input.trim()}`,
     };
