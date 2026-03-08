@@ -193,17 +193,19 @@ export function SecurityProvider({ children }: { children: React.ReactNode }) {
       .sort((a, b) => b.count - a.count)
       .slice(0, 5);
     
-    const result = {
+    const partial = {
       totalAttacks: attackLogs.length,
       blockedAttacks: attackLogs.filter(l => l.blocked).length,
       attacksByType: attacksByType as Record<AttackType, number>,
       attacksBySeverity: attacksBySeverity as Record<SeverityLevel, number>,
       attacksPerHour,
       topSourceIPs,
-      threatLevel: 'SAFE' as const,
     };
     
-    result.threatLevel = calculateThreatLevel(result);
+    const result: SecurityStats = {
+      ...partial,
+      threatLevel: calculateThreatLevel(partial),
+    };
     
     return result;
   }, [attackLogs]);
