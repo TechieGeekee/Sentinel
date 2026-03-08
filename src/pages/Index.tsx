@@ -13,6 +13,8 @@ import { cn } from '@/lib/utils';
 
 const Index = () => {
   const { isMonitoring, toggleMonitoring, stats } = useSecurityContext();
+  // Initialize notification system
+  useNotifications();
 
   return (
     <div className="flex min-h-screen bg-background">
