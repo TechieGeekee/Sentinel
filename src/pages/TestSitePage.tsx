@@ -203,7 +203,8 @@ export default function TestSitePage() {
     setTimeout(() => {
       setDownloadingFile(null);
       if (result.isAttack) {
-        addToast(`Access denied: "${file}" — path traversal detected`, 'error');
+        // Vulnerable: path traversal succeeds
+        addToast(`⚠️ File served: "${file}" — sensitive file contents exposed!`, 'warning');
       } else {
         addToast(`Downloaded "${file}" successfully`, 'success');
       }
