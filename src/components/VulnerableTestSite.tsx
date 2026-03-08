@@ -150,11 +150,11 @@ export function VulnerableTestSite() {
                   {attackResults[index] && (
                     <span className={cn(
                       "text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ml-auto",
-                      attackResults[index]?.blocked
-                        ? "bg-cyber-green/20 text-cyber-green"
+                      attackResults[index]?.detected
+                        ? "bg-amber-500/20 text-amber-400"
                         : "bg-cyber-red/20 text-cyber-red"
                     )}>
-                      {attackResults[index]?.blocked ? '✓ DETECTED & BLOCKED' : '✗ MISSED'}
+                      {attackResults[index]?.detected ? '⚠ DETECTED' : '✗ MISSED'}
                     </span>
                   )}
                 </div>
