@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useSecurityContext } from '@/contexts/SecurityContext';
 import {
   Search, ShoppingCart, User, Menu, Star, Heart, MessageSquare,
