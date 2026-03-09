@@ -16,8 +16,8 @@ export function StatsCards() {
       accent: 'from-cyber-red/20 to-transparent',
     },
     {
-      label: 'Detected',
-      value: stats.totalAttacks,
+      label: 'Blocked',
+      value: stats.blockedAttacks,
       icon: ShieldCheck,
       color: 'text-cyber-green',
       bgColor: 'bg-cyber-green/10',
