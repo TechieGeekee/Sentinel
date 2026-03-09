@@ -530,7 +530,7 @@ function getRecommendation(attackType: AttackType): string {
   return recommendations[attackType] || 'Implement input validation and security best practices.';
 }
 
-// Main detection function
+// Main detection function - prioritizes by confidence and match count
 export function detectAttack(
   url: string,
   sourceIP?: string,
@@ -540,8 +540,9 @@ export function detectAttack(
   const decodedUrl = decodeUrl(url);
   const features = extractFeatures(url);
   
-  let highestSeverityResult: DetectionResult | null = null;
-  const severityOrder: SeverityLevel[] = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
+  let bestResult: DetectionResult | null = null;
+  let bestScore = -1;
+  const severityScore: Record<SeverityLevel, number> = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
   
   for (const pattern of ATTACK_PATTERNS) {
     const matchedPatterns: string[] = [];
@@ -555,6 +556,10 @@ export function detectAttack(
     
     if (matchedPatterns.length > 0) {
       const confidence = calculateConfidence(features, matchedPatterns.length, pattern.type);
+      
+      // Score = confidence * 0.4 + match count * 10 + severity * 5
+      // This prioritizes attacks with more specific matches
+      const score = confidence * 0.4 + matchedPatterns.length * 10 + severityScore[pattern.severity] * 5;
       
       const result: DetectionResult = {
         isAttack: true,
@@ -574,18 +579,16 @@ export function detectAttack(
         owasp: pattern.owasp,
       };
       
-      // Keep the highest severity result
-      if (
-        !highestSeverityResult ||
-        severityOrder.indexOf(pattern.severity) < severityOrder.indexOf(highestSeverityResult.severity)
-      ) {
-        highestSeverityResult = result;
+      // Keep the result with highest score (more specific matches win)
+      if (score > bestScore) {
+        bestScore = score;
+        bestResult = result;
       }
     }
   }
   
-  if (highestSeverityResult) {
-    return highestSeverityResult;
+  if (bestResult) {
+    return bestResult;
   }
   
   // No attack detected
