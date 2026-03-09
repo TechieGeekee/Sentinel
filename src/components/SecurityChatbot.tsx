@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useSecurityContext } from '@/contexts/SecurityContext';
+import { useTheme } from '@/contexts/ThemeContext';
 import { Bot, Send, X, MessageCircle, Shield, Sparkles, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
 
 interface ChatMessage {
   id: string;
@@ -12,6 +12,17 @@ interface ChatMessage {
 }
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
+
+const ACTION_REGEX = /\[ACTION:([A-Z_]+)\]/g;
+
+const NAV_MAP: Record<string, string> = {
+  NAV_DASHBOARD: '/',
+  NAV_ANALYTICS: '/analytics',
+  NAV_ATTACKS: '/attacks',
+  NAV_ANALYZE: '/analyze',
+  NAV_THREAT_INTEL: '/threat-intel',
+  NAV_VULNERABLE: '/vulnerable',
+};
 
 async function streamChat({
   messages,
@@ -79,7 +90,6 @@ async function streamChat({
     }
   }
 
-  // Flush remaining
   if (buffer.trim()) {
     for (let raw of buffer.split('\n')) {
       if (!raw) continue;
@@ -98,14 +108,28 @@ async function streamChat({
   onDone();
 }
 
+function stripActions(text: string): string {
+  return text.replace(ACTION_REGEX, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function extractActions(text: string): string[] {
+  const actions: string[] = [];
+  let match;
+  while ((match = ACTION_REGEX.exec(text)) !== null) {
+    actions.push(match[1]);
+  }
+  return actions;
+}
+
 export function SecurityChatbot() {
-  const { stats, attackLogs } = useSecurityContext();
+  const { stats, attackLogs, isMonitoring, toggleMonitoring, clearLogs, exportLogs } = useSecurityContext();
+  const { theme, toggleTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
       role: 'assistant',
-      content: "👋 I'm **Sentinel AI** — your all-purpose assistant. Ask me anything! Security, coding, math, science, or just chat. I'm powered by real AI, not canned responses.",
+      content: "👋 I'm **Sentinel AI** — your all-purpose assistant. Ask me anything! I can also control the dashboard — try \"switch to dark mode\" or \"start monitoring\".",
       timestamp: new Date(),
     },
   ]);
@@ -113,6 +137,48 @@ export function SecurityChatbot() {
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const pendingActionsRef = useRef<string[]>([]);
+
+  const executeActions = useCallback((actions: string[]) => {
+    for (const action of actions) {
+      switch (action) {
+        case 'SET_THEME_DARK':
+          if (theme === 'light') toggleTheme();
+          break;
+        case 'SET_THEME_LIGHT':
+          if (theme === 'dark') toggleTheme();
+          break;
+        case 'TOGGLE_THEME':
+          toggleTheme();
+          break;
+        case 'START_MONITORING':
+          if (!isMonitoring) toggleMonitoring();
+          break;
+        case 'STOP_MONITORING':
+          if (isMonitoring) toggleMonitoring();
+          break;
+        case 'TOGGLE_MONITORING':
+          toggleMonitoring();
+          break;
+        case 'CLEAR_LOGS':
+          clearLogs();
+          break;
+        case 'EXPORT_JSON':
+          exportLogs('json');
+          break;
+        case 'EXPORT_CSV':
+          exportLogs('csv');
+          break;
+        default:
+          if (action in NAV_MAP) {
+            const path = NAV_MAP[action];
+            window.history.pushState({}, '', path);
+            window.dispatchEvent(new PopStateEvent('popstate'));
+          }
+          break;
+      }
+    }
+  }, [theme, toggleTheme, isMonitoring, toggleMonitoring, clearLogs, exportLogs]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -154,34 +220,40 @@ export function SecurityChatbot() {
     setInput('');
     setIsTyping(true);
 
-    // Build context for AI including security stats
+    // Build context for AI including current app state
     const contextMsg = {
       role: 'user' as const,
-      content: `[CONTEXT — current Sentinel dashboard stats, do not repeat this verbatim, use it to inform your answers if relevant:
-Threat Level: ${stats.threatLevel}, Total Attacks: ${stats.totalAttacks}, Detected: ${stats.totalAttacks}, Top attack types: ${JSON.stringify(stats.attacksByType)}, Top IPs: ${stats.topSourceIPs?.slice(0, 3).map((ip: any) => ip.ip).join(', ') || 'none'}]
+      content: `[CONTEXT — current app state, do NOT repeat verbatim:
+Theme: ${theme}, Monitoring: ${isMonitoring ? 'ON' : 'OFF'}, Threat Level: ${stats.threatLevel}, Total Attacks: ${stats.totalAttacks}, Top types: ${JSON.stringify(stats.attacksByType)}, Top IPs: ${stats.topSourceIPs?.slice(0, 3).map((ip: any) => ip.ip).join(', ') || 'none'}]
 
 ${input.trim()}`,
     };
 
-    // Collect conversation history (skip welcome, alerts, and context)
     const history = messages
       .filter(m => m.id !== 'welcome' && !m.id.startsWith('alert-'))
       .map(m => ({ role: m.role, content: m.content }));
 
-    let assistantContent = '';
+    let rawContent = '';
+    pendingActionsRef.current = [];
 
     const updateAssistant = (chunk: string) => {
-      assistantContent += chunk;
+      rawContent += chunk;
+      const displayContent = stripActions(rawContent);
+      
+      // Collect actions as they stream in
+      const actions = extractActions(rawContent);
+      pendingActionsRef.current = actions;
+
       setMessages(prev => {
         const last = prev[prev.length - 1];
         if (last?.role === 'assistant' && last.id.startsWith('stream-')) {
           return prev.map((m, i) =>
-            i === prev.length - 1 ? { ...m, content: assistantContent } : m
+            i === prev.length - 1 ? { ...m, content: displayContent } : m
           );
         }
         return [
           ...prev,
-          { id: `stream-${Date.now()}`, role: 'assistant' as const, content: assistantContent, timestamp: new Date() },
+          { id: `stream-${Date.now()}`, role: 'assistant' as const, content: displayContent, timestamp: new Date() },
         ];
       });
     };
@@ -190,7 +262,13 @@ ${input.trim()}`,
       await streamChat({
         messages: [...history, contextMsg],
         onDelta: updateAssistant,
-        onDone: () => setIsTyping(false),
+        onDone: () => {
+          setIsTyping(false);
+          // Execute all collected actions after stream completes
+          if (pendingActionsRef.current.length > 0) {
+            setTimeout(() => executeActions(pendingActionsRef.current), 300);
+          }
+        },
         onError: (error) => {
           setMessages(prev => [
             ...prev,
@@ -216,18 +294,17 @@ ${input.trim()}`,
       ]);
       setIsTyping(false);
     }
-  }, [input, isTyping, messages, stats, attackLogs]);
+  }, [input, isTyping, messages, stats, attackLogs, theme, isMonitoring, executeActions]);
 
   const quickQuestions = [
+    'Start monitoring',
+    'Switch to dark mode',
     'Show threat summary',
-    'What is SQL injection?',
-    'Explain quantum computing',
-    'Write a Python script',
+    'Go to analytics',
   ];
 
   return (
     <>
-      {/* Floating Button */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
@@ -240,7 +317,6 @@ ${input.trim()}`,
         </button>
       )}
 
-      {/* Chat Window */}
       {isOpen && (
         <div className="fixed bottom-6 right-6 z-50 w-[400px] h-[560px] rounded-2xl border border-border bg-card shadow-2xl flex flex-col overflow-hidden animate-fade-in">
           {/* Header */}
@@ -254,7 +330,7 @@ ${input.trim()}`,
                   Sentinel AI
                   <Sparkles className="w-3.5 h-3.5 text-primary" />
                 </h3>
-                <p className="text-[10px] font-mono text-muted-foreground">Powered by Gemini • Ask anything</p>
+                <p className="text-[10px] font-mono text-muted-foreground">Agentic AI • Controls your dashboard</p>
               </div>
             </div>
             <button onClick={() => setIsOpen(false)} className="p-1.5 rounded-lg hover:bg-muted transition-colors">
@@ -281,7 +357,6 @@ ${input.trim()}`,
                 >
                   {msg.content.split('\n').map((line, i) => {
                     let processed: React.ReactNode = line;
-                    // Bold
                     const parts = line.split(/(\*\*[^*]+\*\*)/g);
                     if (parts.length > 1) {
                       processed = parts.map((part, j) =>
@@ -292,7 +367,6 @@ ${input.trim()}`,
                         )
                       );
                     }
-                    // Inline code
                     if (typeof processed === 'string') {
                       const codeParts = processed.split(/(`[^`]+`)/g);
                       if (codeParts.length > 1) {
@@ -357,7 +431,7 @@ ${input.trim()}`,
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && sendMessage()}
-                placeholder="Ask anything..."
+                placeholder="Ask anything or give a command..."
                 className="flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground outline-none"
               />
               <button
