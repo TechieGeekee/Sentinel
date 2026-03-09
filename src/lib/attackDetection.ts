@@ -56,39 +56,102 @@ export interface AttackLog {
   recommendation: string;
 }
 
-// Comprehensive attack patterns database
+// Comprehensive attack patterns database - XSS MUST come before SQL to properly classify script tags
 export const ATTACK_PATTERNS: AttackPattern[] = [
+  // XSS patterns FIRST - must be checked before SQL injection to avoid false positives
+  {
+    type: 'XSS',
+    patterns: [
+      // Script tags (highest priority for XSS detection)
+      /<script[\s>]/i,
+      /<\/script>/i,
+      /<script\b[^>]*>[^<]*<\/script>/i,
+      // JavaScript protocol
+      /javascript\s*:/i,
+      /vbscript\s*:/i,
+      // Event handlers (onX="...")
+      /\bon\w+\s*=/i,
+      // Dangerous tags with event handlers
+      /<img[^>]+onerror/i,
+      /<img[^>]+onload/i,
+      /<svg[^>]+onload/i,
+      /<body[^>]+onload/i,
+      /<iframe[^>]*>/i,
+      /<object[^>]*>/i,
+      /<embed[^>]*>/i,
+      /<link[^>]+href/i,
+      // CSS expressions
+      /expression\s*\(/i,
+      // DOM manipulation
+      /document\.(cookie|domain|write)/i,
+      /window\.(location|open)/i,
+      // JS functions often used in XSS
+      /\balert\s*\(/i,
+      /\bprompt\s*\(/i,
+      /\bconfirm\s*\(/i,
+      /\beval\s*\(/i,
+      /String\.fromCharCode/i,
+      // Encoded script tags
+      /%3c\s*script/i,
+      /%3c\s*\/script/i,
+      /&lt;\s*script/i,
+      // HTML entities for XSS
+      /\&#x?[0-9a-f]+;.*(<|script|alert)/i,
+      // Style tag for CSS-based XSS
+      /<style[^>]*>/i,
+      // Data URI XSS
+      /data\s*:\s*text\/html/i,
+      // SVG-based XSS
+      /<svg[^>]*>/i,
+    ],
+    description: 'Cross-Site Scripting (XSS) attempt - malicious script injection',
+    severity: 'HIGH',
+    cwe: 'CWE-79',
+    owasp: 'A03:2021 - Injection'
+  },
   {
     type: 'SQL_INJECTION',
     patterns: [
-      // Classic SQL Injection
-      /(\%27)|(\')|(\\-\\-)|(\%23)|(#)/i,
-      /((\%3D)|(=))[^\n]*((\%27)|(\')|(\-\-)|(\%3B)|(;))/i,
-      /\w*((\%27)|(\')|(\%6F)|o|(\%4F))((\%72)|r|(\%52))/i,
-      /((\%27)|('))union/i,
-      /union(\s+all)?(\s+select)/i,
-      /select(\s+[\w\*]+)?\s+from/i,
-      /insert(\s+into)?(\s+[\w]+)/i,
-      /delete(\s+from)?(\s+[\w]+)/i,
-      /update(\s+[\w]+)\s+set/i,
-      /drop(\s+table|\s+database)/i,
-      /exec(\s+|\(|\%28)/i,
-      /execute(\s+|\()/i,
+      // Union-based SQL Injection (very specific)
+      /union\s+(all\s+)?select/i,
+      /union\s+select/i,
+      // SQL keywords with context
+      /'\s*(or|and)\s+['"]?\d+['"]?\s*=\s*['"]?\d+/i,
+      /"\s*(or|and)\s+['"]?\d+['"]?\s*=\s*['"]?\d+/i,
+      /'\s*or\s*'[^']*'\s*=\s*'[^']*/i,
+      /"\s*or\s*"[^"]*"\s*=\s*"[^"]*/i,
+      // SQL comment injection
+      /'\s*--/i,
+      /"\s*--/i,
+      /;\s*--/i,
+      // SQL commands (need SELECT/FROM context)
+      /select\s+[\w\*,\s]+\s+from\s+\w+/i,
+      /insert\s+into\s+\w+/i,
+      /delete\s+from\s+\w+/i,
+      /update\s+\w+\s+set/i,
+      /drop\s+(table|database)\s+\w+/i,
+      // Stored procedures
+      /exec\s*\(|exec\s+\w+/i,
+      /execute\s*\(/i,
       /xp_cmdshell/i,
       /sp_executesql/i,
+      // Time-based blind SQLi
       /benchmark\s*\(/i,
-      /sleep\s*\(/i,
+      /sleep\s*\(\s*\d+\s*\)/i,
       /waitfor\s+delay/i,
+      // Boolean-based blind SQLi
       /having\s+\d+\s*[=<>]/i,
       /group\s+by\s+\d+/i,
-      /order\s+by\s+\d+/i,
-      /1\s*=\s*1/i,
-      /'\s*or\s*'1'\s*=\s*'1/i,
-      /'\s*or\s*1\s*=\s*1/i,
-      /\"\s*or\s*\"1\"\s*=\s*\"1/i,
-      /\"\s*or\s*1\s*=\s*1/i,
+      /order\s+by\s+\d+--/i,
+      // Common SQLi payloads
+      /1\s*=\s*1\s*--/i,
+      /1\s*=\s*1\s*#/i,
+      // File operations in SQL
       /load_file\s*\(/i,
       /into\s+(outfile|dumpfile)/i,
+      // Information schema
+      /information_schema/i,
+      /sys\.tables/i,
     ],
     description: 'SQL Injection attempt detected - malicious SQL code in user input',
     severity: 'CRITICAL',
@@ -467,7 +530,7 @@ function getRecommendation(attackType: AttackType): string {
   return recommendations[attackType] || 'Implement input validation and security best practices.';
 }
 
-// Main detection function
+// Main detection function - prioritizes by confidence and match count
 export function detectAttack(
   url: string,
   sourceIP?: string,
@@ -477,8 +540,9 @@ export function detectAttack(
   const decodedUrl = decodeUrl(url);
   const features = extractFeatures(url);
   
-  let highestSeverityResult: DetectionResult | null = null;
-  const severityOrder: SeverityLevel[] = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
+  let bestResult: DetectionResult | null = null;
+  let bestScore = -1;
+  const severityScore: Record<SeverityLevel, number> = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
   
   for (const pattern of ATTACK_PATTERNS) {
     const matchedPatterns: string[] = [];
@@ -492,6 +556,10 @@ export function detectAttack(
     
     if (matchedPatterns.length > 0) {
       const confidence = calculateConfidence(features, matchedPatterns.length, pattern.type);
+      
+      // Score = confidence * 0.4 + match count * 10 + severity * 5
+      // This prioritizes attacks with more specific matches
+      const score = confidence * 0.4 + matchedPatterns.length * 10 + severityScore[pattern.severity] * 5;
       
       const result: DetectionResult = {
         isAttack: true,
@@ -511,18 +579,16 @@ export function detectAttack(
         owasp: pattern.owasp,
       };
       
-      // Keep the highest severity result
-      if (
-        !highestSeverityResult ||
-        severityOrder.indexOf(pattern.severity) < severityOrder.indexOf(highestSeverityResult.severity)
-      ) {
-        highestSeverityResult = result;
+      // Keep the result with highest score (more specific matches win)
+      if (score > bestScore) {
+        bestScore = score;
+        bestResult = result;
       }
     }
   }
   
-  if (highestSeverityResult) {
-    return highestSeverityResult;
+  if (bestResult) {
+    return bestResult;
   }
   
   // No attack detected
