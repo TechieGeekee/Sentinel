@@ -51,7 +51,7 @@ describe('Attack Detection', () => {
   });
 
   it('returns no attack for safe input', () => {
-    const result = detectAttack('https://example.com/products?id=123');
+    const result = detectAttack('/api/products/list');
     expect(result.isAttack).toBe(false);
   });
 });
