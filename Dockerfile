@@ -13,8 +13,16 @@ RUN npm ci
 # Copy the rest of the application source code
 COPY . .
 
-# Build the application for production
-# This creates a 'dist' folder
+# INJECT ENVIRONMENT VARIABLES DIRECTLY INTO THE CLOUD BUILD
+ENV VITE_SUPABASE_PROJECT_ID="psaliavhkjadkgvzycss"
+ENV VITE_SUPABASE_PUBLISHABLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBzYWxpYXZoa2phZGtndnp5Y3NzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5ODY5NTUsImV4cCI6MjA4ODU2Mjk1NX0.gNSaV6orkqRxyhFVMoAQ_1RXCWXDNjeMGFQQzE1fiKU"
+ENV VITE_SUPABASE_URL="https://psaliavhkjadkgvzycss.supabase.co"
+
+ENV GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
+ENV VITE_GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
+ENV SAFE_BROWSING_API_KEY="YOUR_SAFE_BROWSING_API_KEY"
+
+# Build the application for production (Vite will now see the hardcoded ENV keys above!)
 RUN npm run build
 
 # Stage 2: Serve the built application
