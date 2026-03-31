@@ -9,9 +9,17 @@ import { GoogleGenAI } from '@google/genai';
 
 const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 
-const ai = new GoogleGenAI({ apiKey: API_KEY });
+// Lazy instantiation function to prevent React from crashing (white screen) on production boot
+// if the .env variable is missing or blank during deployment.
+function getAiClient() {
+  if (!API_KEY) {
+    throw new Error('VITE_GEMINI_API_KEY is missing. Please configure your environment variables in Google Cloud.');
+  }
+  return new GoogleGenAI({ apiKey: API_KEY });
+}
 
 export async function verifyMedia(fileData: string, mimeType: string): Promise<string> {
+  const ai = getAiClient();
   const model = 'gemini-2.0-flash';
 
   const prompt = `
