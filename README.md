@@ -134,6 +134,8 @@ Run the web app, navigate to the Deepfake Authentication tab (or Text/Misinforma
 ---
 
 ## 🎥 Demo Video
+
+▶️ [Watch Demo](https://vimeo.com/1178880305?share=copy&fl=sv&fe=ci)
 ▶️ [Watch Demo](https://drive.google.com/file/d/1NTVarD1SBIdHQ-LzcFHOJxurWkkrC3jJ/view?usp=sharing)
 
 ---
