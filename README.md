@@ -96,7 +96,9 @@ cd sentinel-main
 ## PUBLIC PREVIEW LINK 
 https://sentinel-1044578337343.europe-west1.run.app
 
+Please use the following credentials to login!
+Username: admin
+Password: admin
+
 An all-in-one intelligent cybersecurity dashboard that integrates advanced tools like AI Deep Scanner, deepfake authentication, and vulnerability analysis into a single unified platform. Designed for real-time analysis and smart insights, it provides a seamless and powerful interface to detect, analyze, and understand digital threats efficiently. We team CogniX, signing off :)
 
-# Run the development server
-npm run dev
