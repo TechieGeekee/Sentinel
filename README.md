@@ -1,73 +1,90 @@
-# Welcome to your Lovable project
+# 🛡️ Sentinel-Main (Sentinel-X 2.0)
 
-## Project info
+## 📌 Project Name
+**Sentinel-Main – AI-Powered Cybersecurity Command Center**
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+---
 
-## How can I edit this code?
+## ⚠️ Problem Statement
+Modern cybersecurity teams face an overwhelming volume of threats, making it difficult for analysts to quickly identify vulnerabilities, verify manipulated media (like deepfakes), triage alerts, and react to live network attacks in real-time without constantly switching between multiple disjointed tools.
 
-There are several ways of editing your application.
+---
 
-**Use Lovable**
+## 🚀 Project Description
+**Sentinel-Main (Sentinel-X 2.0)** is an advanced **AI-driven cybersecurity command center** designed as a unified platform for modern security operations.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+Built with a futuristic cyberpunk interface, it enables:
+- 🔍 Real-time threat monitoring & visualization  
+- 🌐 Active attack mapping  
+- 🧪 Interactive attack simulation environment  
+- 🤖 AI-powered vulnerability detection & analysis  
+- 🧠 Intelligent SOC assistant chatbot  
 
-Changes made via Lovable will be committed automatically to this repo.
+This platform reduces analyst workload by consolidating tools into a single, intelligent dashboard.
 
-**Use your preferred IDE**
+---
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## 🤖 Google AI Usage
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+### 🧰 Tools / Models Used
+- **Google Gemini 1.5 Pro** (`@google/genai` API)
 
-Follow these steps:
+---
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+### ⚙️ How Google AI Was Used
+Google Gemini 1.5 Pro acts as the **core intelligence engine** powering multiple AI modules:
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+- 💬 **Interactive Security Chatbot**  
+  Acts as a virtual SOC analyst for querying logs, threats, and mitigation strategies.
 
-# Step 3: Install the necessary dependencies.
-npm i
+- 🧬 **Deepfake & Media Authenticator**  
+  Detects AI-generated or manipulated media using artifact and metadata analysis.
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+- 🔐 **Code Vulnerability Scanner (SAST)**  
+  Identifies OWASP vulnerabilities and suggests secure code fixes.
+
+- 🕵️ **Fact-Checker & Payload Analyzer**  
+  Detects phishing, malicious payloads, and validates domain credibility.
+
+---
+
+## 📊 Proof of Google AI Usage
+Attach screenshots in `/proof` folder:
+
+- [AI Integration Proof 1](./proof/ai-proof-1.png)  
+- [AI Integration Proof 2](./proof/ai-proof-2.png)  
+
+---
+
+## 🖼️ Screenshots
+
+### 🔹 Dashboard Views
+![Dashboard](https://github.com/user-attachments/assets/df453ac8-8563-470e-8f6a-d54dba824f8e)
+
+![Analytics](https://github.com/user-attachments/assets/17ea1c56-2977-4bfd-90f3-9f3adac02830)
+
+![Threat Map](https://github.com/user-attachments/assets/27c04474-28d8-4978-a601-3f8349677442)
+
+![Simulation](https://github.com/user-attachments/assets/86241ac1-9920-43e5-aef9-db5838a22fe7)
+
+---
+
+## 🎥 Demo Video
+▶️ [Watch Demo](https://drive.google.com/file/d/1NTVarD1SBIdHQ-LzcFHOJxurWkkrC3jJ/view?usp=sharing)
+
+---
+
+## ⚙️ Installation Steps
+
+```bash
+# Clone the repository
+git clone <your-repo-link>
+
+# Navigate to project folder
+cd sentinel-main
+
+# Install dependencies
+npm install
+
+# Run the development server
 npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
