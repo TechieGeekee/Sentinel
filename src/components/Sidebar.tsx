@@ -15,7 +15,7 @@ const navItems = [
   { path: '/analytics', icon: BarChart3, label: 'Analytics' },
   { path: '/threat-intel', icon: Brain, label: 'Threat Intel' },
   { path: '/attacks', icon: AlertTriangle, label: 'Attack Logs' },
-  { path: '/analyze', icon: Search, label: 'URL Analyzer' },
+  { path: '/analyze', icon: Search, label: 'AI Deep Scanner' },
   { path: '/vulnerable', icon: Bug, label: 'Vuln Endpoints' },
   { path: '/shop', icon: Globe, label: 'Test Website ↗' },
 ];
