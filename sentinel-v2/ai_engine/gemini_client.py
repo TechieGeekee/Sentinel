@@ -41,25 +41,35 @@ def analyze_text(text: str) -> dict:
 
 
 def detect_deepfake(image_bytes: bytes, mime_type: str) -> dict:
-    """Uses Gemini 1.5 Flash multimodal vision capabilities to detect deepfakes."""
+    """Uses Gemini to produce a detailed Markdown forensic deepfake report."""
     if not model:
         raise ValueError("No Gemini API key supplied.")
         
     prompt = """
-    You are an expert digital forensics analyst specializing in deepfake and AI-generated media detection.
-    Analyze this image carefully. IMPORTANT: Do NOT falsely flag authentic photos as AI-generated! Real photographs contain natural blemishes, noise, blur, and varied lighting, which are completely normal.
-    
-    Only classify this image as AI-generated if you observe undeniable, technical generation artifacts such as:
-    - Physically impossible geometries (e.g., 6 fingers, conjoined limbs)
-    - Garbled, nonsensical text in the background that looks alien
-    - Asymmetrical facial features matching known GAN/Diffusion artifacts
-    
-    If it looks like a normal, authentic photograph—no matter the quality—you MUST return 0 for "ai_probability". We require 99% accuracy against false positives.
-    
-    Return ONLY a raw JSON object (without markdown code blocks) with the exact keys:
-    "ai_probability": A number between 0 and 100 (100 means confidently AI-generated, 0 means Authentic).
-    "artifacts_detected": A list of strings describing any suspicious visual artifacts you spotted (empty if authentic).
-    "explanation": A 1-2 sentence plain English breakdown of your authenticity assessment for the user.
+    Analyze this media file (image/video) for signs of AI generation, manipulation, or deepfake characteristics.
+    Provide a detailed forensic report strictly in Markdown format with the following exact sections:
+
+    ## Authenticity Score
+    Give a score from 0 to 100%, where 100% = completely authentic real photo, 0% = confirmed AI-generated/deepfake.
+    Format: **Authenticity Score: XX%**
+
+    ## Detection Indicators
+    List specific visual artifacts, inconsistencies, or anomalies you detected (or state "None detected" if the image appears authentic):
+    - Facial geometry and symmetry analysis
+    - Lighting and shadow consistency
+    - Background coherence
+    - Texture and skin rendering quality
+    - Edge artifacts or unnatural blending
+    - Metadata anomalies (if visible)
+
+    ## Conclusion
+    State one of: **Likely Authentic**, **Possibly Manipulated**, or **Highly Suspicious / AI-Generated**
+    Follow with 2-3 sentences explaining your reasoning in plain English.
+
+    ## Credibility Assessment
+    Brief note on whether this image could be trusted in a news or social media context.
+
+    Be precise and forensic. Do NOT add any content outside the specified Markdown sections.
     """
     
     image_parts = [
@@ -70,15 +80,30 @@ def detect_deepfake(image_bytes: bytes, mime_type: str) -> dict:
     ]
     
     try:
-         response = model.generate_content([prompt, image_parts[0]])
-         raw_text = response.text.strip()
-         if raw_text.startswith("```json"):
-             raw_text = raw_text[7:-3]
-         elif raw_text.startswith("```"):
-             raw_text = raw_text[3:-3]
-         return json.loads(raw_text.strip())
+        response = model.generate_content([prompt, image_parts[0]])
+        report_text = response.text.strip()
+        
+        # Parse authenticity score from the markdown
+        import re
+        score_match = re.search(r'\*\*Authenticity Score:\s*(\d+)%\*\*', report_text)
+        authenticity_score = int(score_match.group(1)) if score_match else 50
+        
+        # Determine tier from score
+        if authenticity_score >= 75:
+            tier = "Authentic"
+        elif authenticity_score >= 40:
+            tier = "Suspicious"
+        else:
+            tier = "AI Generated"
+        
+        return {
+            "report": report_text,
+            "authenticity_score": authenticity_score,
+            "tier": tier
+        }
     except Exception as e:
-         raise ValueError(f"Gemini API Error: {str(e)}")
+        raise ValueError(f"Gemini API Error: {str(e)}") 
+
 
 def analyze_code(code: str, heuristics: list) -> dict:
     """Uses Gemini 1.5 Flash to perform static analysis and identify code vulnerabilities."""
