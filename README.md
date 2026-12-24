@@ -148,6 +148,9 @@ git clone <your-repo-link>
 
 # Navigate to project folder
 cd sentinel-main
+
+# Create your settings file, then add your own API keys to it
+cp .env.example .env
 ```
 
 ## PUBLIC PREVIEW LINK 
