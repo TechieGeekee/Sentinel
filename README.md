@@ -1,166 +1,86 @@
-# 🛡️ Sentinel-Main (Sentinel-X 2.0)
+<p align="center">
+  <img src="docs/cover.webp" width="100%" alt="Sentinel: watch attacks, scan code and spot deepfakes from one dashboard">
+</p>
 
-## 📌 Project Name
-**Sentinel-Main – AI-Powered Cybersecurity Command Center**
+Security teams jump between a lot of tools: one for alerts, one for scanning code, another for checking a suspicious link. **Sentinel puts them on one screen**, and comes with a fake online shop you can safely attack to see it all working.
 
----
+[**Watch the demo**](https://vimeo.com/1178880305)
 
-## ⚠️ Problem Statement
-Modern cybersecurity teams face an overwhelming volume of threats, making it difficult for analysts to quickly identify vulnerabilities, verify manipulated media (like deepfakes), triage alerts, and react to live network attacks in real-time without constantly switching between multiple disjointed tools.
+<img src="docs/dashboard.webp" width="100%" alt="Sentinel dashboard with threat counts, an attack timeline, a risk score and a live feed">
 
----
+## What it does
 
-## 🚀 Project Description
-**Sentinel-Main (Sentinel-X 2.0)** is an advanced **AI-driven cybersecurity command center** designed as a unified platform for modern security operations.
+- **Spots attacks as they happen.** It recognises SQL injection, cross-site scripting, command injection, directory traversal, SSRF, file inclusion, LDAP, XML and CRLF injection, and open redirects.
+- **Explains them.** Every attack gets a severity, a confidence score, a [MITRE ATT&CK](https://attack.mitre.org) match and advice on how to stop it.
+- **Scans what you give it.** Check links with Google Safe Browsing, and check messages, code, images and video with Gemini.
+- **Answers questions.** Ask the assistant which attack came in last, or tell it to start monitoring.
+- **Lets you practise.** TechShop is a deliberately broken shop inside the app. Follow the [attack guide](ATTACK_GUIDE.md) and watch the dashboard light up.
 
-Built with a futuristic cyberpunk interface, it enables:
-- 🔍 Real-time threat monitoring & visualization  
-- 🌐 Active attack mapping  
-- 🧪 Interactive attack simulation environment  
-- 🤖 AI-powered vulnerability detection & analysis  
-- 🧠 Intelligent SOC assistant chatbot  
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/practice-shop.webp" alt="Logging in to TechShop with SQL injection"><br><b>Attack the practice shop</b><br>Here SQL injection gets past the login.</td>
+    <td width="50%" valign="top"><img src="docs/logs.webp" alt="Attack log with type, severity, source and confidence"><br><b>See it in the logs</b><br>Export everything as CSV or JSON.</td>
+  </tr>
+</table>
 
-This platform reduces analyst workload by consolidating tools into a single, intelligent dashboard.
+## Run it
 
----
-
-## 🤖 Google AI Usage
-
-### 🧰 Tools / Models Used
-- **Google Gemini 1.5 Pro** (`@google/genai` API)
-
----
-
-### ⚙️ How Google AI Was Used
-Google Gemini 1.5 Pro acts as the **core intelligence engine** powering multiple AI modules:
-
-- 💬 **Interactive Security Chatbot**  
-  Acts as a virtual SOC analyst for querying logs, threats, and mitigation strategies.
-
-- 🧬 **Deepfake & Media Authenticator**  
-  Detects AI-generated or manipulated media using artifact and metadata analysis.
-
-- 🔐 **Code Vulnerability Scanner (SAST)**  
-  Identifies OWASP vulnerabilities and suggests secure code fixes.
-
-- 🕵️ **Fact-Checker & Payload Analyzer**  
-  Detects phishing, malicious payloads, and validates domain credibility.
-
----
-
-## 📊 Proof of Google AI Usage
-- Proof 1 (src/services/deepfakeService.ts | lines 21 through 63)
-```bash
-export async function verifyMedia(fileData: string, mimeType: string): Promise<string> {
-  const ai = getAiClient();
-  const model = 'gemini-2.0-flash';
-
-  const prompt = `
-    Analyze this media file (image/video/audio) for signs of AI generation, manipulation, or deepfake characteristics.
-    Provide a detailed report in Markdown format including:
-
-    ## Authenticity Score
-    Give a score from 0 to 100%, where 100% = completely authentic real media, 0% = confirmed AI-generated/deepfake.
-    Format the score exactly as: **Authenticity Score: XX%**
-
-    ## Detection Indicators
-    List specific visual/audio artifacts, inconsistencies, or anomalies detected. Be thorough and specific:
-    - Facial geometry and symmetry analysis
-    - Lighting and shadow consistency
-    - Background coherence and depth
-    - Texture and skin rendering quality
-    - Edge artifacts or unnatural blending
-    - Hair and fine detail rendering
-    - Eye reflections and pupil consistency
-    - If no anomalies: state clearly "No significant artifacts detected"
-
-    ## Conclusion
-    State exactly one of: **Likely Authentic**, **Possibly Manipulated**, or **Highly Suspicious / AI-Generated**
-    Followed by 2-3 sentences explaining your forensic reasoning.
-
-    ## Credibility Assessment
-    Brief note on whether this media could be trusted in a news, legal, or social media context.
-
-    Be precise and forensic. Base your assessment on objective visual evidence only.
-  `;
-
-  const response = await ai.models.generateContent({
-    model,
-    contents: {
-      parts: [
-        { text: prompt },
-        { inlineData: { data: fileData.split(',')[1], mimeType } }
-      ]
-    },
-  });
-
-```
-
-- Proof 2
-**The "Proof of Concept" UI Output:**\
-Run the web app, navigate to the Deepfake Authentication tab (or Text/Misinformation tab), upload a sample, and run the deep scan. You will understand the entire working upon seeing the result.
-
----
-
-## 🖼️ Screenshots
-
-### 🔹 Dashboard Views
-<img width="1918" height="973" alt="Screenshot 2026-03-31 195609" src="https://i.ibb.co/0RMtVNnQ/Screenshot-2026-03-31-195609.png" />
-
-<img width="1919" height="980" alt="Screenshot 2026-03-31 164432" src="https://github.com/user-attachments/assets/2a2bcf94-a7a4-4915-9506-ddc1dd644590" />
-
-<img width="1918" height="982" alt="Screenshot 2026-03-31 164413" src="https://github.com/user-attachments/assets/56214a24-7ded-40e5-b10d-65b1f1779772" />
-
-<img width="1918" height="973" alt="Screenshot 2026-03-31 164138" src="https://github.com/user-attachments/assets/0a93ae15-0a39-475b-b800-41bcfb2839b6" />
-
-<img width="1917" height="958" alt="Screenshot 2026-03-31 164055" src="https://github.com/user-attachments/assets/a57f3a37-a750-419a-bf83-52def256ebdd" />
-
-<img width="1918" height="975" alt="Screenshot 2026-03-31 164037" src="https://github.com/user-attachments/assets/f60cbcd4-016c-4c24-a632-7395c76b425f" />
-
-<img width="961" height="739" alt="Screenshot 2026-03-31 164502" src="https://github.com/user-attachments/assets/5e52593a-54b3-4169-b050-21852539136a" />
-
-<img width="1915" height="969" alt="Screenshot 2026-03-31 164025" src="https://github.com/user-attachments/assets/34d6c321-9f15-4dd0-802e-9f0e0ac6fdca" />
-
-<img width="1918" height="973" alt="Dashboard" src="https://github.com/user-attachments/assets/df453ac8-8563-470e-8f6a-d54dba824f8e" />
-
-<img width="1918" height="973" alt="Analytics" src="https://github.com/user-attachments/assets/17ea1c56-2977-4bfd-90f3-9f3adac02830" />
-
-<img width="1918" height="973" alt="Threat Map" src="https://github.com/user-attachments/assets/27c04474-28d8-4978-a601-3f8349677442" />
-
-<img width="1918" height="973" alt="Simulation" src="https://github.com/user-attachments/assets/86241ac1-9920-43e5-aef9-db5838a22fe7" />
-
-
-
----
-
-## 🎥 Demo Video
-
-▶️ [Watch Demo](https://vimeo.com/1178880305?share=copy&fl=sv&fe=ci)
-▶️ [Watch Demo](https://drive.google.com/file/d/1NTVarD1SBIdHQ-LzcFHOJxurWkkrC3jJ/view?usp=sharing)
-
----
-
-## ⚙️ Installation Steps
+You need [Node.js](https://nodejs.org) 20 and, for the scanner, Python 3.10.
 
 ```bash
-# Clone the repository
-git clone <your-repo-link>
-
-# Navigate to project folder
-cd sentinel-main
-
-# Create your settings file, then add your own API keys to it
+git clone https://github.com/TechieGeekee/Sentinel.git
+cd Sentinel
 cp .env.example .env
+npm install
+npm run dev
 ```
 
-## PUBLIC PREVIEW LINK 
-https://sentinel-1044578337343.europe-west1.run.app
+Open <http://localhost:8080> and sign in with the demo login: `admin` / `admin`.
 
-Please use the following credentials to login!
+The scanner is a separate Python server. Start it in a second terminal:
 
-Username: admin
+```bash
+cd sentinel-v2
+pip install -r requirements.txt
+python main.py
+```
 
-Password: admin
+Add your own keys to `.env`:
 
-An all-in-one intelligent cybersecurity dashboard that integrates advanced tools like AI Deep Scanner, deepfake authentication, and vulnerability analysis into a single unified platform. Designed for real-time analysis and smart insights, it provides a seamless and powerful interface to detect, analyze, and understand digital threats efficiently.
+| Setting | What it's for |
+| --- | --- |
+| `GEMINI_API_KEY` | Checking messages, code and media |
+| `SAFE_BROWSING_API_KEY` | Checking links |
+| `VITE_GEMINI_API_KEY` | The deepfake check that runs in the browser |
 
+> [!IMPORTANT]
+> `VITE_GEMINI_API_KEY` is visible to anyone who opens your site. Restrict it to your own domain in Google Cloud.
+
+## Where things are
+
+```
+src/                  The dashboard and TechShop
+src/lib/              Attack detection and MITRE matching
+sentinel-v2/          Python scanner (FastAPI)
+supabase/functions/   The assistant
+```
+
+## Built with
+
+React, TypeScript, Tailwind CSS, Vite, FastAPI, Supabase and Google Gemini.
+
+## Good to know
+
+Sentinel is a learning project and a demo, not a replacement for a real firewall or SIEM.
+
+- It watches the practice shop inside the app, not your own network.
+- Attack locations on the map are simulated.
+- File scanning returns sample results, and so do the other scans when a key is missing.
+- The demo login is checked in the browser. Add real sign-in before you use it for anything serious.
+
+> [!CAUTION]
+> Only try these attacks on TechShop or on systems you have permission to test.
+
+---
+
+<p align="center">Made by <a href="https://github.com/TechieGeekee">TechieGeekee</a> · <a href="https://www.linkedin.com/in/abhinavkoolath">LinkedIn</a></p>
